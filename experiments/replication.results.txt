@@ -1,0 +1,79 @@
+2000 conversations, 8.2 customer messages each, 7 kinds of request
+
+Out of the box, passed through four agents
+              right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
+last alone    0.439    0.448            0.002          0.034   0.711   0.702   0.700
+multiply      0.988    0.982            0.003          0.006   0.982   0.973   0.968
+average       0.987    0.636            0.000          0.350   0.725   0.705   0.702
+geometric     0.982    0.715            0.000          0.267   0.780   0.717   0.704
+cards         0.992    0.930            0.002          0.062   0.976   0.965   0.954
+
+              handled without asking   wrong among those   wrong per 1,000 customers
+last alone                      2.8%                5.5%                           2
+multiply                       94.2%                0.3%                           2
+average                         1.8%                0.0%                           0
+geometric                       5.8%                0.0%                           0
+cards                          89.0%                0.1%                           0
+
+After tuning, passed through four agents
+              right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
+last alone    0.439    0.421            0.001          0.044   0.709   0.701   0.700
+multiply      0.988    0.995            0.006          0.008   0.982   0.970   0.960
+average       0.987    0.983            0.001          0.008   0.984   0.980   0.975
+geometric     0.982    0.983            0.004          0.003   0.979   0.969   0.965
+cards         0.992    0.995            0.005          0.007   0.986   0.977   0.969
+whole text    0.997    0.992            0.001          0.005   0.993   0.990   0.985
+cards - multiply, harm 3: +0.006 ± 0.008
+cards - average, harm 3: -0.004 ± 0.011
+cards - geometric, harm 3: +0.008 ± 0.009
+handled, cards - multiply: +0.1% ± 0.4%
+handled, cards - average: +4.0% ± 0.9%
+handled, cards - geometric: +3.9% ± 0.9%
+
+              handled without asking   wrong among those   wrong per 1,000 customers
+last alone                      1.1%                4.8%                           0
+multiply                       98.0%                0.6%                           6
+average                        94.2%                0.1%                           0
+geometric                      94.3%                0.4%                           4
+cards                          98.2%                0.5%                           4
+whole text                     97.9%                0.1%                           1
+
+Out of the box, bouncing between them
+              right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
+last alone    0.439    0.448            0.002          0.034   0.711   0.702   0.700
+multiply      0.987    0.994            0.006          0.008   0.980   0.968   0.960
+average       0.987    0.636            0.000          0.350   0.725   0.705   0.702
+geometric     0.982    0.715            0.000          0.267   0.780   0.717   0.704
+cards         0.992    0.930            0.002          0.062   0.976   0.965   0.954
+
+              handled without asking   wrong among those   wrong per 1,000 customers
+last alone                      2.8%                5.5%                           2
+multiply                       98.0%                0.7%                           6
+average                         1.8%                0.0%                           0
+geometric                       5.8%                0.0%                           0
+cards                          89.0%                0.1%                           0
+
+After tuning, bouncing between them
+              right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
+last alone    0.439    0.421            0.001          0.044   0.709   0.701   0.700
+multiply      0.987    0.994            0.006          0.009   0.981   0.968   0.954
+average       0.987    0.983            0.001          0.008   0.984   0.980   0.975
+geometric     0.982    0.983            0.004          0.003   0.979   0.969   0.965
+cards         0.992    0.995            0.005          0.007   0.986   0.977   0.969
+whole text    0.997    0.992            0.001          0.005   0.993   0.990   0.985
+cards - multiply, harm 3: +0.008 ± 0.009
+cards - average, harm 3: -0.004 ± 0.011
+cards - geometric, harm 3: +0.008 ± 0.009
+handled, cards - multiply: +0.1% ± 0.4%
+handled, cards - average: +4.0% ± 0.9%
+handled, cards - geometric: +3.9% ± 0.9%
+
+              handled without asking   wrong among those   wrong per 1,000 customers
+last alone                      1.1%                4.8%                           0
+multiply                       98.2%                0.7%                           6
+average                        94.2%                0.1%                           0
+geometric                      94.3%                0.4%                           4
+cards                          98.2%                0.5%                           4
+whole text                     97.9%                0.1%                           1
+
+Trust.tune with 100 past conversations: sharpness 1.35, 94.1% handled, 0.2% wrong among those

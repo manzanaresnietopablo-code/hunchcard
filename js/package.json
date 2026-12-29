@@ -1,0 +1,10 @@
+{
+  "name": "hunchcard",
+  "version": "0.4.0",
+  "description": "A shared, cautious way for AI agents to say what they think they know about a person.",
+  "type": "module",
+  "exports": "./hunchcard.js",
+  "files": ["hunchcard.js"],
+  "license": "Apache-2.0",
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,39 @@
+{
+  "subject": "person-7",
+  "author": "agent-a",
+  "context": "personal",
+  "consent": {
+    "share": true,
+    "topics": [
+      "emotion"
+    ]
+  },
+  "claims": [
+    {
+      "topic": "emotion",
+      "prior": {
+        "tired": 0.4,
+        "angry": 0.2,
+        "fine": 0.4
+      },
+      "evidence": [
+        {
+          "id": "3be76980c95a3ef9",
+          "by": "agent-a",
+          "note": "'Never mind, I'll do it myself, as always.'",
+          "likelihood": {
+            "tired": 0.6,
+            "angry": 0.6,
+            "fine": 0.1
+          },
+          "lang": "en"
+        }
+      ],
+      "stated": null,
+      "stated_at": null,
+      "stated_by": null,
+      "expires": "2026-12-29T21:55:00+00:00"
+    }
+  ],
+  "hunchcard": "0.2"
+}

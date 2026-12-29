@@ -1,0 +1,16 @@
+
+fresh: cost per 1,000 customers, in questions, when a mistake costs as much as N questions
+                 1.5       2       3       4       5       7      10      15      20      30      50     100
+multiply          82     112     167     208     249     310     397     541     620     838    1039    1576
+average          249     651     896     960     975     983     991     993     995    1000    1000    1000
+geometric        204     486     735     833     891     943     975     984     992     995     999    1000
+cards             88     129     194     243     290     373     435     529     603    1000    1000    1000
+whole text        60      77      94     120     131     170     198     267     298     378     456     689
+
+tuned: cost per 1,000 customers, in questions, when a mistake costs as much as N questions
+                 1.5       2       3       4       5       7      10      15      20      30      50     100
+multiply          85     125     183     212     260     340     421     518     592     676     884    1017
+average           94     127     174     205     245     313     397     495     597     768     897    1090
+geometric         94     128     191     209     243     312     385     496     572     662     872    1009
+cards             87     122     178     211     236     282     359     468     524     649     758    1000
+whole text        60      77      94     120     131     170     198     267     298     378     456     689

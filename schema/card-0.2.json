@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hunchcard 0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hunchcard",
+    "subject",
+    "author",
+    "context",
+    "consent",
+    "claims"
+  ],
+  "properties": {
+    "hunchcard": {
+      "const": "0.2"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^@]+$",
+      "description": "Pseudonym of the person. Never a name or an address."
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "description": "personal, workplace, education, ..."
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "share",
+        "topics"
+      ],
+      "properties": {
+        "share": {
+          "type": "boolean"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "context": {
+        "enum": [
+          "workplace",
+          "education"
+        ]
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "claims": {
+        "items": {
+          "properties": {
+            "topic": {
+              "not": {
+                "const": "emotion"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "prior",
+        "evidence",
+        "stated",
+        "stated_by",
+        "stated_at",
+        "expires"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prior": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "stated": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "stated_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The agent that heard the person say it."
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "by",
+        "note",
+        "likelihood",
+        "lang"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lang": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+          "description": "Language of the message, BCP 47. und = not known."
+        },
+        "likelihood": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

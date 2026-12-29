@@ -1,0 +1,14 @@
+{
+  "en": {"happy": "happy", "sad": "sad", "angry": "angry", "afraid": "afraid", "guilty": "guilty", "tired": "tired", "worried": "worried", "rushed": "in a hurry", "confused": "confused", "calm": "calm", "fine": "fine"},
+  "es": {"happy": "alegría", "sad": "tristeza", "angry": "enfado", "afraid": "miedo", "guilty": "culpa", "tired": "cansancio", "worried": "preocupación", "rushed": "prisa", "confused": "confusión", "calm": "calma", "fine": "bien"},
+  "pt": {"happy": "alegria", "sad": "tristeza", "angry": "raiva", "afraid": "medo", "guilty": "culpa", "tired": "cansaço", "worried": "preocupação", "rushed": "pressa", "confused": "confusão", "calm": "calma", "fine": "bem"},
+  "fr": {"happy": "joie", "sad": "tristesse", "angry": "colère", "afraid": "peur", "guilty": "culpabilité", "tired": "fatigue", "worried": "inquiétude", "rushed": "hâte", "confused": "confusion", "calm": "calme", "fine": "ça va"},
+  "de": {"happy": "Freude", "sad": "Traurigkeit", "angry": "Ärger", "afraid": "Angst", "guilty": "Schuldgefühl", "tired": "Müdigkeit", "worried": "Sorge", "rushed": "Eile", "confused": "Verwirrung", "calm": "Ruhe", "fine": "in Ordnung"},
+  "it": {"happy": "gioia", "sad": "tristezza", "angry": "rabbia", "afraid": "paura", "guilty": "senso di colpa", "tired": "stanchezza", "worried": "preoccupazione", "rushed": "fretta", "confused": "confusione", "calm": "calma", "fine": "bene"},
+  "ru": {"happy": "радость", "sad": "грусть", "angry": "злость", "afraid": "страх", "guilty": "вина", "tired": "усталость", "worried": "беспокойство", "rushed": "спешка", "confused": "растерянность", "calm": "спокойствие", "fine": "всё в порядке"},
+  "zh": {"happy": "开心", "sad": "难过", "angry": "生气", "afraid": "害怕", "guilty": "内疚", "tired": "疲惫", "worried": "担心", "rushed": "着急", "confused": "困惑", "calm": "平静", "fine": "还好"},
+  "ja": {"happy": "喜び", "sad": "悲しみ", "angry": "怒り", "afraid": "恐れ", "guilty": "罪悪感", "tired": "疲れ", "worried": "心配", "rushed": "急いでいる", "confused": "戸惑い", "calm": "落ち着き", "fine": "大丈夫"},
+  "ko": {"happy": "기쁨", "sad": "슬픔", "angry": "화남", "afraid": "두려움", "guilty": "죄책감", "tired": "피곤함", "worried": "걱정", "rushed": "바쁨", "confused": "혼란", "calm": "차분함", "fine": "괜찮음"},
+  "ar": {"happy": "فرح", "sad": "حزن", "angry": "غضب", "afraid": "خوف", "guilty": "ذنب", "tired": "تعب", "worried": "قلق", "rushed": "استعجال", "confused": "حيرة", "calm": "هدوء", "fine": "بخير"},
+  "hi": {"happy": "खुशी", "sad": "उदासी", "angry": "गुस्सा", "afraid": "डर", "guilty": "अपराधबोध", "tired": "थकान", "worried": "चिंता", "rushed": "जल्दी", "confused": "उलझन", "calm": "शांति", "fine": "ठीक"}
+}
