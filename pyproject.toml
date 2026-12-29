@@ -15,7 +15,7 @@ keywords = ["ai-agents", "a2a", "uncertainty", "bayesian", "affective-computing"
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.4"]
-dev = ["pytest", "jsonschema", "numpy", "mcp>=2.4"]
+dev = ["pytest", "jsonschema", "numpy", "mcp>=2.4; python_version >= '3.11'"]
 
 [project.scripts]
 hunchcard = "hunchcard.cli:main"

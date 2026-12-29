@@ -50,7 +50,7 @@ card.best("emotion")                       # ("worried about a deadline", 1.0)
 La librería no depende de ninguna otra. Hay cuatro formas más de usarlo:
 
 - **Cualquier modelo de lenguaje:** `read_message` convierte un mensaje, en cualquier idioma, en pruebas con el modelo que tú le des.
-- **MCP:** ejecuta `pip install ".[mcp]"` y añade el comando `hunchcard-mcp` a tu asistente.
+- **MCP:** ejecuta `pip install ".[mcp]"` y añade el comando `hunchcard-mcp` a tu asistente. Esta parte necesita Python 3.11; el resto funciona desde el 3.10.
 - **LangGraph y otros:** mira la [guía de integración](docs/INTEGRATION.md), en inglés.
 - **Otras IAs:** `hunchcard.a2a` transporta las fichas por el [protocolo Agent2Agent](https://a2a-protocol.org), y [js/hunchcard.js](js/hunchcard.js) tiene las reglas básicas en JavaScript.
 
