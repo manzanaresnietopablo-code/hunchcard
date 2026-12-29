@@ -8,8 +8,17 @@ from .card import Card, CardError
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ["mcp"]:
+        try:
+            from .mcp_server import main as serve
+        except ImportError:
+            print('The MCP server needs Python 3.11 and: pip install "hunchcard[mcp]"', file=sys.stderr)
+            return 1
+        serve()
+        return 0
     p = argparse.ArgumentParser(prog="hunchcard", description="Check a card and show what it says.")
-    p.add_argument("card", type=Path, help="a card in JSON")
+    p.add_argument("card", type=Path, help='a card in JSON, or "mcp" to start the MCP server')
     a = p.parse_args(argv)
     try:
         card = Card.from_json(a.card.read_text(encoding="utf-8"))

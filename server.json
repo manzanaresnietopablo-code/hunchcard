@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.manzanaresnietopablo-code/hunchcard",
+  "title": "Hunchcard",
+  "description": "Share evidence, not rumours, about what a person needs or feels, and know when to ask.",
+  "version": "0.5.2",
+  "repository": {
+    "url": "https://github.com/manzanaresnietopablo-code/hunchcard",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "hunchcard",
+      "version": "0.5.2",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "mcp>=2.4",
+          "description": "The MCP library, which Hunchcard does not need for anything else"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the MCP server"
+        }
+      ]
+    }
+  ]
+}

@@ -170,3 +170,5 @@ The library cannot check that consent is real. Whoever uses it is responsible fo
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/CONTRIBUTING.md). Licensed under [Apache 2.0](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/LICENSE). It was written with the help of Claude, an AI by Anthropic.
+
+<!-- mcp-name: io.github.manzanaresnietopablo-code/hunchcard -->

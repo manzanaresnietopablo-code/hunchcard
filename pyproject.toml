@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hunchcard"
-version = "0.5.1"
+version = "0.5.2"
 description = "A shared, cautious way for AI agents to say what they think they know about a person."
 readme = "README.md"
 requires-python = ">=3.10"

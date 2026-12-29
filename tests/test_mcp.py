@@ -30,3 +30,12 @@ def test_a_whole_conversation():
             _, private = await call(c, "new_card", subject="person-1", author="a", topic="emotion", hypotheses=["tired", "angry"])
             assert (await call(c, "card_to_share", card=private))[0] is True
     asyncio.run(run())
+
+
+def test_versions_match():
+    import json
+    from pathlib import Path
+
+    import hunchcard
+    d = json.loads((Path(__file__).parents[1] / "server.json").read_text())
+    assert {d["version"], d["packages"][0]["version"], server.version} == {hunchcard.__version__}

@@ -1,6 +1,11 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.5.1, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.5.2, which reads and writes cards 0.2.
+
+## 0.5.2
+
+- `hunchcard mcp` starts the MCP server, so assistants can run it without installing anything: `uvx --with "mcp>=2.4" hunchcard mcp`.
+- Published on PyPI and in the MCP Registry from GitHub, without passwords.
 
 ## 0.5.1
 
