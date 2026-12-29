@@ -24,6 +24,12 @@ It does not read minds, and it does not make an AI feel anything.
 ## Try it
 
 ```bash
+pip install https://github.com/manzanaresnietopablo-code/hunchcard/archive/refs/heads/main.zip
+```
+
+Or, to run the examples too:
+
+```bash
 git clone https://github.com/manzanaresnietopablo-code/hunchcard
 cd hunchcard
 pip install .

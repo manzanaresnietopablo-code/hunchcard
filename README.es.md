@@ -26,6 +26,12 @@ No lee la mente ni hace que una IA sienta.
 ## Pruébalo
 
 ```bash
+pip install https://github.com/manzanaresnietopablo-code/hunchcard/archive/refs/heads/main.zip
+```
+
+O, para ejecutar también los ejemplos:
+
+```bash
 git clone https://github.com/manzanaresnietopablo-code/hunchcard
 cd hunchcard
 pip install .
