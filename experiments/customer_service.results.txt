@@ -2,146 +2,146 @@
 
 A. Six agents, two messages each, five rounds of talk
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-repeat        0.889    0.992            0.093          0.103   0.803   0.622   0.456
-partial       0.889    0.980            0.075          0.091   0.826   0.687   0.573
-average       0.892    0.538            0.000          0.354   0.724   0.707   0.702
-geometric     0.888    0.605            0.000          0.283   0.747   0.717   0.704
-cards         0.907    0.798            0.005          0.109   0.855   0.805   0.791
-cards, team   0.916    0.831            0.006          0.089   0.872   0.836   0.811
+repeat        0.888    0.992            0.093          0.104   0.799   0.619   0.455
+partial       0.887    0.979            0.075          0.092   0.825   0.691   0.572
+average       0.890    0.536            0.000          0.354   0.722   0.706   0.702
+geometric     0.887    0.601            0.000          0.287   0.745   0.716   0.704
+cards         0.905    0.796            0.005          0.109   0.852   0.803   0.789
+cards, team   0.916    0.829            0.006          0.096   0.870   0.834   0.807
 whole text    0.961    0.951            0.006          0.014   0.951   0.930   0.911
-cards - partial, harm 3: +0.118 ± 0.062
+cards - partial, harm 3: +0.112 ± 0.061
 cards - average, harm 3: +0.098 ± 0.016
-cards - geometric, harm 3: +0.088 ± 0.016
-cards - whole text, harm 3: -0.124 ± 0.019
+cards - geometric, harm 3: +0.087 ± 0.016
+cards - whole text, harm 3: -0.126 ± 0.019
 
               handled without asking   wrong among those   wrong per 1,000 customers
-repeat                         96.7%                9.5%                          92
-partial                        92.9%                7.8%                          73
-average                         2.4%                0.0%                           0
-geometric                       5.7%                0.0%                           0
-cards                          39.1%                0.8%                           3
-cards, team                    50.6%                0.8%                           4
+repeat                         96.8%                9.6%                          93
+partial                        92.9%                7.7%                          72
+average                         1.9%                0.0%                           0
+geometric                       5.4%                0.0%                           0
+cards                          38.5%                0.8%                           3
+cards, team                    50.0%                0.8%                           4
 whole text                     84.5%                0.7%                           6
 
 A2. The same, after tuning how sure each method is on separate conversations
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-repeat        0.889    0.929            0.054          0.041   0.852   0.759   0.744
-partial       0.889    0.920            0.033          0.031   0.871   0.821   0.816
-average       0.892    0.882            0.018          0.019   0.870   0.836   0.846
-geometric     0.888    0.883            0.015          0.019   0.873   0.852   0.828
-cards         0.907    0.895            0.012          0.023   0.900   0.852   0.839
-cards, team   0.916    0.906            0.011          0.023   0.908   0.867   0.832
-cards, team - partial, harm 3: +0.046 ± 0.035
-cards, team - average, harm 3: +0.031 ± 0.029
-cards, team - geometric, harm 3: +0.015 ± 0.025
-handled, cards, team - partial: -4.8% ± 2.5%
-handled, cards, team - average: +6.3% ± 2.8%
-handled, cards, team - geometric: +6.5% ± 2.7%
+repeat        0.888    0.929            0.054          0.043   0.853   0.759   0.743
+partial       0.887    0.919            0.031          0.033   0.873   0.827   0.814
+average       0.890    0.886            0.018          0.015   0.873   0.832   0.833
+geometric     0.887    0.887            0.015          0.016   0.876   0.846   0.831
+cards         0.905    0.904            0.012          0.020   0.898   0.861   0.843
+cards, team   0.916    0.904            0.011          0.028   0.909   0.864   0.830
+cards, team - partial, harm 3: +0.037 ± 0.034
+cards, team - average, harm 3: +0.032 ± 0.029
+cards, team - geometric, harm 3: +0.018 ± 0.025
+handled, cards, team - partial: -5.1% ± 2.5%
+handled, cards, team - average: +4.0% ± 2.8%
+handled, cards, team - geometric: +4.8% ± 2.7%
 
               handled without asking   wrong among those   wrong per 1,000 customers
 repeat                         86.2%                5.8%                          50
-partial                        75.1%                3.5%                          26
-average                        64.0%                2.2%                          14
-geometric                      63.8%                1.6%                          10
-cards                          66.7%                1.8%                          12
-cards, team                    70.3%                1.6%                          11
+partial                        74.4%                3.2%                          24
+average                        65.3%                2.4%                          16
+geometric                      64.5%                1.9%                          12
+cards                          69.5%                1.7%                          12
+cards, team                    69.3%                1.6%                          11
 
 B. Relay: the customer is passed through four agents
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-last alone    0.229    0.303            0.001          0.076   0.707   0.701   0.698
-multiply      0.943    0.935            0.014          0.019   0.922   0.874   0.838
-average       0.937    0.465            0.000          0.473   0.705   0.702   0.701
-geometric     0.939    0.539            0.001          0.400   0.717   0.706   0.702
-cards         0.943    0.867            0.011          0.076   0.893   0.848   0.819
+last alone    0.228    0.300            0.001          0.075   0.706   0.700   0.698
+multiply      0.942    0.934            0.014          0.021   0.920   0.873   0.837
+average       0.938    0.462            0.000          0.476   0.705   0.702   0.701
+geometric     0.937    0.533            0.001          0.404   0.717   0.705   0.702
+cards         0.941    0.865            0.011          0.076   0.889   0.849   0.816
 
               handled without asking   wrong among those   wrong per 1,000 customers
-last alone                      1.6%                6.2%                           1
-multiply                       76.6%                1.8%                          14
+last alone                      1.5%                6.7%                           1
+multiply                       76.3%                1.8%                          14
 average                         0.7%                0.0%                           0
-geometric                       2.0%                0.0%                           0
-cards                          62.6%                1.6%                          10
+geometric                       1.6%                0.0%                           0
+cards                          61.6%                1.5%                           9
 
 B2. The same, after tuning every method
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-last alone    0.229    0.219            0.000          0.056   0.700   0.700   0.700
-multiply      0.943    0.905            0.013          0.038   0.903   0.856   0.827
-average       0.937    0.911            0.012          0.027   0.910   0.861   0.821
-geometric     0.939    0.908            0.011          0.031   0.911   0.860   0.829
-cards         0.943    0.922            0.014          0.024   0.918   0.872   0.843
+last alone    0.228    0.217            0.000          0.056   0.700   0.700   0.700
+multiply      0.942    0.903            0.013          0.039   0.902   0.854   0.826
+average       0.938    0.914            0.012          0.024   0.915   0.863   0.824
+geometric     0.937    0.906            0.011          0.031   0.909   0.859   0.826
+cards         0.941    0.920            0.014          0.028   0.916   0.870   0.841
 cards - multiply, harm 3: +0.016 ± 0.011
-cards - average, harm 3: +0.011 ± 0.018
+cards - average, harm 3: +0.007 ± 0.018
 cards - geometric, harm 3: +0.011 ± 0.012
 handled, cards - multiply: +7.9% ± 1.7%
-handled, cards - average: +7.7% ± 2.5%
-handled, cards - geometric: +6.5% ± 2.0%
+handled, cards - average: +6.4% ± 2.5%
+handled, cards - geometric: +6.4% ± 2.0%
 
               handled without asking   wrong among those   wrong per 1,000 customers
 last alone                      0.0%                0.0%                           0
-multiply                       66.6%                1.6%                          11
-average                        66.8%                1.5%                          10
-geometric                      68.0%                1.6%                          11
-cards                          74.5%                1.7%                          13
+multiply                       66.0%                1.7%                          11
+average                        67.5%                1.5%                          10
+geometric                      67.5%                1.6%                          11
+cards                          73.9%                1.8%                          13
 
 E. Relay: the customer bounces between the four agents
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-last alone    0.229    0.303            0.001          0.076   0.707   0.701   0.698
-multiply      0.945    0.978            0.033          0.040   0.911   0.851   0.814
-average       0.937    0.465            0.000          0.473   0.705   0.702   0.701
-geometric     0.939    0.539            0.001          0.400   0.717   0.706   0.702
-cards         0.943    0.867            0.011          0.076   0.893   0.848   0.819
+last alone    0.228    0.300            0.001          0.075   0.706   0.700   0.698
+multiply      0.942    0.977            0.034          0.037   0.910   0.846   0.813
+average       0.938    0.462            0.000          0.476   0.705   0.702   0.701
+geometric     0.937    0.533            0.001          0.404   0.717   0.705   0.702
+cards         0.941    0.865            0.011          0.076   0.889   0.849   0.816
 
               handled without asking   wrong among those   wrong per 1,000 customers
-last alone                      1.6%                6.2%                           1
-multiply                       91.7%                3.4%                          31
+last alone                      1.5%                6.7%                           1
+multiply                       91.3%                3.5%                          32
 average                         0.7%                0.0%                           0
-geometric                       2.0%                0.0%                           0
-cards                          62.6%                1.6%                          10
+geometric                       1.6%                0.0%                           0
+cards                          61.6%                1.5%                           9
 
 E2. The same, after tuning every method
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-last alone    0.229    0.219            0.000          0.056   0.700   0.700   0.700
-multiply      0.945    0.905            0.013          0.040   0.903   0.852   0.823
-average       0.937    0.911            0.012          0.027   0.910   0.861   0.821
-geometric     0.939    0.908            0.011          0.031   0.911   0.860   0.829
-cards         0.943    0.922            0.014          0.024   0.918   0.872   0.843
-cards - multiply, harm 3: +0.019 ± 0.009
-cards - average, harm 3: +0.011 ± 0.018
+last alone    0.228    0.217            0.000          0.056   0.700   0.700   0.700
+multiply      0.942    0.903            0.012          0.039   0.903   0.854   0.832
+average       0.938    0.914            0.012          0.024   0.915   0.863   0.824
+geometric     0.937    0.906            0.011          0.031   0.909   0.859   0.826
+cards         0.941    0.920            0.014          0.028   0.916   0.870   0.841
+cards - multiply, harm 3: +0.016 ± 0.011
+cards - average, harm 3: +0.007 ± 0.018
 cards - geometric, harm 3: +0.011 ± 0.012
-handled, cards - multiply: +7.8% ± 1.7%
-handled, cards - average: +7.7% ± 2.5%
-handled, cards - geometric: +6.5% ± 2.0%
+handled, cards - multiply: +7.9% ± 1.7%
+handled, cards - average: +6.4% ± 2.5%
+handled, cards - geometric: +6.4% ± 2.0%
 
               handled without asking   wrong among those   wrong per 1,000 customers
 last alone                      0.0%                0.0%                           0
-multiply                       66.7%                1.8%                          12
-average                        66.8%                1.5%                          10
-geometric                      68.0%                1.6%                          11
-cards                          74.5%                1.7%                          13
+multiply                       66.0%                1.7%                          11
+average                        67.5%                1.5%                          10
+geometric                      67.5%                1.6%                          11
+cards                          73.9%                1.8%                          13
 
 C. A language model, 30 conversations, without the company's definitions. Six agents, 20 runs of talk
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-repeat        0.783    0.986            0.188          0.203   0.611   0.238  -0.139
-partial       0.788    0.976            0.178          0.193   0.626   0.308  -0.012
-average       0.777    0.577            0.013          0.222   0.691   0.683   0.700
-geometric     0.777    0.629            0.022          0.180   0.692   0.675   0.700
-cards         0.785    0.806            0.050          0.050   0.760   0.631   0.537
-cards, team   0.790    0.831            0.055          0.078   0.767   0.632   0.511
+repeat        0.783    0.986            0.188          0.203   0.611   0.238  -0.130
+partial       0.788    0.976            0.177          0.193   0.626   0.301  -0.012
+average       0.775    0.574            0.013          0.224   0.694   0.682   0.700
+geometric     0.777    0.624            0.020          0.182   0.692   0.675   0.700
+cards         0.785    0.804            0.050          0.047   0.759   0.635   0.535
+cards, team   0.788    0.829            0.055          0.066   0.769   0.632   0.507
 
               handled without asking   wrong among those   wrong per 1,000 customers
 repeat                         97.0%               19.4%                         188
-partial                        93.7%               18.0%                         168
-average                         1.0%               50.0%                           5
-geometric                       2.8%               29.4%                           8
-cards                          41.3%               11.7%                          48
+partial                        93.7%               18.1%                         170
+average                         0.8%               60.0%                           5
+geometric                       2.7%               31.2%                           8
+cards                          40.7%               11.5%                          47
 cards, team                    50.5%               10.9%                          55
 
 D. The same 30 conversations as a relay
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-last alone    0.133    0.242            0.000          0.113   0.710   0.700   0.700
-multiply      0.800    0.931            0.100          0.131   0.703   0.510   0.490
-average       0.800    0.454            0.000          0.363   0.700   0.700   0.700
-geometric     0.800    0.508            0.000          0.292   0.710   0.700   0.700
-cards         0.800    0.860            0.067          0.116   0.767   0.613   0.470
+last alone    0.133    0.240            0.000          0.112   0.710   0.700   0.700
+multiply      0.800    0.929            0.100          0.129   0.703   0.510   0.490
+average       0.800    0.453            0.000          0.347   0.700   0.700   0.700
+geometric     0.800    0.504            0.000          0.296   0.710   0.700   0.700
+cards         0.800    0.858            0.067          0.077   0.767   0.613   0.450
 
               handled without asking   wrong among those   wrong per 1,000 customers
 last alone                      0.0%                0.0%                           0
@@ -152,32 +152,32 @@ cards                          60.0%               11.1%                        
 
 C. A language model, 40 other conversations, after reading its definitions. Six agents, 20 runs of talk
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-repeat        0.853    0.986            0.128          0.134   0.732   0.481   0.233
-partial       0.854    0.979            0.113          0.126   0.749   0.537   0.385
-average       0.858    0.564            0.000          0.294   0.733   0.720   0.716
-geometric     0.856    0.604            0.000          0.252   0.751   0.724   0.716
-cards         0.859    0.799            0.026          0.099   0.816   0.741   0.694
-cards, team   0.864    0.823            0.028          0.081   0.841   0.762   0.702
+repeat        0.853    0.987            0.128          0.135   0.732   0.481   0.233
+partial       0.854    0.978            0.111          0.125   0.748   0.551   0.385
+average       0.858    0.561            0.000          0.296   0.733   0.718   0.716
+geometric     0.855    0.600            0.000          0.255   0.748   0.723   0.716
+cards         0.860    0.797            0.026          0.101   0.814   0.740   0.693
+cards, team   0.864    0.821            0.028          0.084   0.836   0.762   0.701
 
               handled without asking   wrong among those   wrong per 1,000 customers
 repeat                         96.9%               13.2%                         128
-partial                        94.0%               11.8%                         111
-average                         6.5%                0.0%                           0
-geometric                       7.9%                0.0%                           0
-cards                          46.9%                5.3%                          25
+partial                        93.8%               11.5%                         108
+average                         6.1%                0.0%                           0
+geometric                       7.6%                0.0%                           0
+cards                          46.6%                5.4%                          25
 cards, team                    53.9%                4.6%                          25
 
 D. The same 40 conversations as a relay
               right  claimed  false certainty  calibr. error  harm 1  harm 3  harm 5
-last alone    0.200    0.287            0.000          0.143   0.738   0.708   0.708
-multiply      0.900    0.919            0.025          0.055   0.855   0.818   0.753
-average       0.925    0.502            0.000          0.423   0.708   0.708   0.708
-geometric     0.900    0.551            0.000          0.351   0.745   0.715   0.715
-cards         0.900    0.857            0.025          0.101   0.875   0.780   0.715
+last alone    0.200    0.285            0.000          0.143   0.730   0.708   0.708
+multiply      0.900    0.919            0.025          0.054   0.898   0.810   0.753
+average       0.925    0.499            0.000          0.426   0.708   0.708   0.708
+geometric     0.900    0.544            0.000          0.356   0.738   0.715   0.708
+cards         0.900    0.854            0.025          0.103   0.875   0.773   0.715
 
               handled without asking   wrong among those   wrong per 1,000 customers
 last alone                      2.5%                0.0%                           0
-multiply                       72.5%                3.4%                          25
+multiply                       70.0%                3.6%                          25
 average                         2.5%                0.0%                           0
 geometric                       5.0%                0.0%                           0
-cards                          60.0%                4.2%                          25
+cards                          57.5%                4.3%                          25

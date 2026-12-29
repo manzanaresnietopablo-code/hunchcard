@@ -15,7 +15,7 @@ from .card import Card, Claim, Consent, Evidence, evidence_id
 from .decide import decide
 from .trust import Trust
 
-server = MCPServer("hunchcard", version="0.5.2", instructions=(
+server = MCPServer("hunchcard", version="0.6.0", instructions=(
     "Use these tools when you infer something about a person or receive someone else's inference. "
     "Treat every belief as a guess, ask when the decision says so, and let the person correct it. "
     "Do not create cards to score, rank, watch or diagnose people."))

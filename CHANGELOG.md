@@ -1,6 +1,14 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.5.2, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.6.0, which reads and writes cards 0.2.
+
+## 0.6.0
+
+- **Customers change the subject, and a card now notices.** Up to 0.5.2, needs were simply added up. In conversations where the customer moves on to something else, the card stayed on the old need, and was sure of it: 18% to 26% false certainty. Now earlier messages can only make anyone as sure as is reasonable if there is a 3% chance of a change between messages. It is right 8 to 9 points more often there, and loses about half a point when the need stays the same.
+- `Trust.limit_mistakes` finds how sure to be so that mistakes stay under the limit you choose, or tells you that your past conversations cannot support that promise.
+- `Claim.options` gives the two likeliest needs, to ask "is it this or that?".
+- All the tests were repeated with the new rule. Most figures move by a point or less. Following a customer from the start, it now acts alone in 85% of the conversations instead of 79%, with 2.5% wrong instead of 2.0%.
+- The format of the card does not change.
 
 ## 0.5.2
 

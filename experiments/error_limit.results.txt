@@ -1,0 +1,44 @@
+
+ABCD, whole conversation: 2001 conversations. Fixed bar 0.93: 30% handled, 1.3% wrong
+                                              by eye                    guaranteed
+                          limit broken       handled  limit broken       handled    no bar
+at most 2%,   100 past            60.0%           54%          0.0%            0%      100%
+at most 2%,   300 past            51.7%           51%          0.1%            0%      100%
+at most 2%,  1000 past            45.7%           50%          0.1%            2%       96%
+at most 3%,   100 past            23.8%           68%          0.0%            0%      100%
+at most 3%,   300 past            13.9%           70%          0.0%            2%       98%
+at most 3%,  1000 past             1.9%           73%          0.0%           19%       62%
+at most 5%,   100 past             0.0%           85%          0.0%            1%       99%
+at most 5%,   300 past             0.0%           89%          0.0%           26%       61%
+at most 5%,  1000 past             0.0%           91%          0.0%           75%        1%
+
+ABCD, if only the three hardest needs arrive later (limit 3%, 1000 past): broken in 100% of the draws, 5.0% wrong on average
+
+ABCD, halfway: when it is not sure (below 0.93), options offered until they add up to a given probability
+  80%: 2.4 options on average (78% of the times three or fewer), the right one is there 98.4% of the times
+  90%: 4.0 options on average (47% of the times three or fewer), the right one is there 99.2% of the times
+  95%: 5.4 options on average (27% of the times three or fewer), the right one is there 99.2% of the times
+  always 2: the right one is there 96.6% of the times
+  always 3: the right one is there 98.2% of the times
+
+Taskmaster-2, whole conversation: 3000 conversations. Fixed bar 0.93: 55% handled, 0.0% wrong
+                                              by eye                    guaranteed
+                          limit broken       handled  limit broken       handled    no bar
+at most 2%,   100 past             0.0%           97%          0.0%            0%      100%
+at most 2%,   300 past             0.0%           98%          0.0%           58%       38%
+at most 2%,  1000 past             0.0%           98%          0.0%           97%        0%
+at most 3%,   100 past             0.0%           98%          0.0%            0%      100%
+at most 3%,   300 past             0.0%           98%          0.0%           94%        1%
+at most 3%,  1000 past             0.0%           98%          0.0%           98%        0%
+at most 5%,   100 past             0.0%           98%          0.0%           60%       38%
+at most 5%,   300 past             0.0%           98%          0.0%           98%        0%
+at most 5%,  1000 past             0.0%           98%          0.0%           98%        0%
+
+Taskmaster-2, if only the three hardest needs arrive later (limit 3%, 1000 past): broken in 0% of the draws, 1.5% wrong on average
+
+Taskmaster-2, halfway: when it is not sure (below 0.93), options offered until they add up to a given probability
+  80%: 1.7 options on average (92% of the times three or fewer), the right one is there 99.5% of the times
+  90%: 2.7 options on average (73% of the times three or fewer), the right one is there 99.9% of the times
+  95%: 3.9 options on average (43% of the times three or fewer), the right one is there 100.0% of the times
+  always 2: the right one is there 99.4% of the times
+  always 3: the right one is there 99.8% of the times

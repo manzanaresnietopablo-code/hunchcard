@@ -2,7 +2,7 @@
 
 **Una forma común y prudente de que las IAs se digan lo que creen saber de una persona.**
 
-[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.5, experimental
+[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.6, experimental
 
 *Hunch* significa «corazonada» en inglés: una suposición a partir de pequeñas señales.
 
@@ -77,9 +77,9 @@ Necesita un archivo CSV con tres columnas (`conversation`, `text`, `need`) y te 
 
 | Lo que recibe la segunda IA | Resueltos sin volver a preguntar | Mal, de esos |
 |---|---|---|
-| Nada | 12 % | 4,5 % |
-| La suposición de la primera, como un hecho | 100 % | 8,7 % |
-| **Una Hunchcard** | **70 %** | **2,4 %** |
+| Nada | 11 % | 3,7 % |
+| La suposición de la primera, como un hecho | 100 % | 9,2 % |
+| **Una Hunchcard** | **69 %** | **2,3 %** |
 | Todo lo que escribió el cliente | 82 % | 1,1 % |
 
 En un solo relevo limpio como este, pasar unas probabilidades bien medidas daría lo mismo que una ficha. La ficha marca la diferencia cuando varias IAs repiten lo que han oído, como en la prueba siguiente.
@@ -89,24 +89,45 @@ En un solo relevo limpio como este, pasar unas probabilidades bien medidas darí
 | | Seis IAs hablando | Pasa por cuatro IAs | Rebota entre ellas |
 |---|---|---|---|
 | **Recién instalado** | | | |
-| Contar todas las opiniones | 97 %, 9,5 % mal | 77 %, 1,8 % mal | 92 %, 3,4 % mal |
-| Media, media geométrica | 2 % a 6 %, 0 % mal | 1 % a 2 %, 0 % mal | 1 % a 2 %, 0 % mal |
-| **Hunchcard** | **51 %, 0,8 % mal** | **63 %, 1,6 % mal** | **63 %, 1,6 % mal** |
+| Contar todas las opiniones | 97 %, 9,6 % mal | 76 %, 1,8 % mal | 91 %, 3,5 % mal |
+| Media, media geométrica | 2 % a 5 %, 0 % mal | 1 % a 2 %, 0 % mal | 1 % a 2 %, 0 % mal |
+| **Hunchcard** | **50 %, 0,8 % mal** | **62 %, 1,5 % mal** | **62 %, 1,5 % mal** |
 | **Tras ajustar cada uno con 1.000 conversaciones pasadas** | | | |
-| Contar todas las opiniones | 86 %, 5,8 % mal | 67 %, 1,6 % mal | 67 %, 1,8 % mal |
-| Media geométrica | 64 %, 1,6 % mal | 68 %, 1,6 % mal | 68 %, 1,6 % mal |
-| **Hunchcard** | **70 %, 1,6 % mal** | **75 %, 1,7 % mal** | **75 %, 1,7 % mal** |
+| Contar todas las opiniones | 86 %, 5,8 % mal | 66 %, 1,7 % mal | 66 %, 1,7 % mal |
+| Media geométrica | 65 %, 1,9 % mal | 68 %, 1,6 % mal | 68 %, 1,6 % mal |
+| **Hunchcard** | **69 %, 1,6 % mal** | **74 %, 1,8 % mal** | **74 %, 1,8 % mal** |
 | Una sola IA que lo lee todo | 84 %, 0,7 % mal | | |
 
 - **Sin datos propios para ajustarlo, Hunchcard fue el único que funcionó en las tres situaciones.** Hacer la media casi nunca se atreve a actuar. Contar todas las opiniones va bien hasta que una IA habla dos veces.
-- **Tras el ajuste, la ventaja es real pero moderada:** de 6 a 8 clientes más resueltos de cada 100 que con las medias, con errores parecidos (márgenes del 95 % de 2 a 3 puntos).
-- **Lo que ahorra depende de lo que cuesta un error.** Si el listón para actuar sigue ese precio, un Hunchcard ajustado fue el más barato de los tres cuando un error costaba cinco preguntas o más, entre un 1 % y un 13 %. Recién instalado, contar todas las opiniones salió más barato si un error costaba menos de quince preguntas o más de veinte, porque una ficha nunca afirma más del 95 % (`experiments/costs.py`).
+- **Tras el ajuste, la ventaja es real pero moderada:** de 4 a 6 clientes más resueltos de cada 100 que con las medias, con errores parecidos (márgenes del 95 % de 2 a 3 puntos).
+- **Lo que ahorra depende de lo que cuesta un error.** Si el listón para actuar sigue ese precio, un Hunchcard ajustado fue el más barato de los tres cuando un error costaba cinco preguntas o más, entre un 2 % y un 7 %. Recién instalado, contar todas las opiniones salió más barato si un error costaba menos de quince preguntas o más de veinte, porque una ficha nunca afirma más del 95 % (`experiments/costs.py`).
 - **Bastan unas 100 conversaciones pasadas para ajustarlo.** Con ellas, `Trust.tune` resolvió el 70 % de media y los errores no pasaron del 2,2 % en ninguna muestra (`experiments/how_much_data.py`). Con 10 o 25, el resultado varía mucho.
-- **Con otros datos, el resultado fue desigual.** Repetimos la prueba, sin cambiar nada, con 2.000 conversaciones habladas de [Taskmaster-2](https://github.com/google-research-datasets/Taskmaster). Recién instalado, Hunchcard resolvió el 89 % con un 0,1 % mal, mientras que las medias resolvieron del 2 % al 6 %. Tras el ajuste resolvió 4 puntos más que las medias, pero empató con contar todas las opiniones, en un 98 % (`experiments/replication.py`).
-- **Casi nunca necesita preguntar.** Escuchando mientras el cliente habla, estuvo segura de lo que necesitaba en el 79 % de las conversaciones (2,0 % mal). Si puede actuar de una forma que sirva para las dos necesidades más probables, en el 90 % (1,1 % mal). Mira `experiments/without_asking.py`.
+- **Con otros datos, el resultado fue desigual.** Repetimos la prueba, sin cambiar nada, con 2.000 conversaciones habladas de [Taskmaster-2](https://github.com/google-research-datasets/Taskmaster). Recién instalado, Hunchcard resolvió el 88 % con un 0,1 % mal, mientras que las medias resolvieron del 2 % al 5 %. Tras el ajuste resolvió 4 puntos más que las medias, pero empató con contar todas las opiniones, en un 98 % (`experiments/replication.py`).
+- **Casi nunca necesita preguntar.** Escuchando mientras el cliente habla, estuvo segura de lo que necesitaba en el 85 % de las conversaciones (2,5 % mal). Si puede actuar de una forma que sirva para las dos necesidades más probables, en el 95 % (1,5 % mal). Mira `experiments/without_asking.py`.
 - **Si una sola IA puede leerlo todo, haz eso.** Costó más o menos la mitad. Hunchcard es para cuando no puede. La ficha compartida no llevaba correos, teléfonos, direcciones ni números de pedido, que aparecen en los mensajes del cliente hasta en un tercio de las conversaciones.
-- **Con un modelo de lenguaje** que había leído las definiciones de la empresa, el relevo resolvió el 60 % de 40 clientes y el 4 % de esos estaba mal. Contar todas las opiniones resolvió el 73 % con un 3 % mal, así que con tan pocos casos no hay un ganador. Sin las definiciones, el 11 % estaba mal.
+- **Con un modelo de lenguaje** que había leído las definiciones de la empresa, el relevo resolvió el 58 % de 40 clientes y el 4 % de esos estaba mal. Contar todas las opiniones resolvió el 70 % con un 4 % mal, así que con tan pocos casos no hay un ganador. Sin las definiciones, el 11 % estaba mal.
 - Una ficha sin notas ocupa unos 2,7 kB, once veces más que el texto del cliente. Unir dos tarda 0,1 ms.
+
+**Cuando el cliente cambia de tema.** Primero un restaurante y luego un taxi. Medimos cada mensaje a partir del segundo, en dos conjuntos donde la mayoría de clientes lo hace y en dos donde no lo hace nadie (`experiments/changing_needs.py`).
+
+| Aciertos / falsa seguridad | Sumarlo todo (hasta la 0.5.2) | **Hunchcard 0.6** |
+|---|---|---|
+| Cambia el tema: [SGD](https://github.com/google-research-datasets/dstc8-schema-guided-dialogue), 27.742 mensajes | 68,9 % / 17,8 % | **77,1 % / 4,4 %** |
+| Cambia el tema: [MultiWOZ](https://github.com/budzianowski/multiwoz), 5.251 mensajes | 59,0 % / 26,0 % | **67,6 % / 11,4 %** |
+| Una sola necesidad: ABCD, 1.001 conversaciones | 94,4 % / 1,1 % | 93,8 % / 0,8 % |
+| Una sola necesidad: Taskmaster-2, 2.000 conversaciones | 98,9 % / 0,2 % | 98,4 % / 0,1 % |
+
+- **Era otro error nuestro.** La ficha se quedaba en la primera necesidad, y muy segura.
+- **Todavía tarda dos o tres mensajes en seguir el cambio.** En el primer mensaje tras él solo acierta entre el 23 % y el 31 %, igual que antes. Lo que mejora es lo que viene después y lo segura que está.
+- Nuestra primera idea funcionó en SGD y falló en ABCD, donde perdía 14 puntos, así que la descartamos. La que se quedó se eligió con otros datos y después no se tocó. MultiWOZ y Taskmaster-2 solo se usaron para comprobarla.
+- A los modelos de lenguaje [también les pasa](https://arxiv.org/abs/2609.32520).
+
+**Un límite para los errores.** `Trust.limit_mistakes` recibe conversaciones pasadas y los errores que aceptas, y responde cuánta seguridad hay que exigir (`experiments/error_limit.py`).
+
+- **El límite se cumplió.** Sorteamos conversaciones pasadas 2.000 veces para cada caso. Se rompió como mucho en el 0,1 % de los sorteos, y admitíamos un 5 %. Elegir el listón a ojo rompió un límite del 2 % en cerca de la mitad.
+- **Pide datos.** Con 1.000 conversaciones pasadas y un límite del 5 %, una IA podría resolver sola el 75 % de ABCD. Con 100 casi nunca puede prometer nada, y lo dice.
+- **Solo vale si los clientes nuevos se parecen a los pasados.** Cuando solo llegaron las tres necesidades más difíciles, un límite del 3 % acabó en un 5 % de errores. Repite el cálculo cuando algo cambie.
+- **Si tiene que preguntar, bastan dos opciones.** A mitad de conversación, si la IA no estaba segura, la necesidad correcta era una de las dos más probables el 97 % de las veces en ABCD y el 99 % en Taskmaster-2. `Claim.options` las da.
 
 **Sentimientos, en muchos idiomas.** Seis IAs leen hasta dos mensajes de una persona cada una y después hablan por parejas durante cinco rondas. «Falsa seguridad» es acabar equivocada con más del 90 % de seguridad. Los rivales son IAs que repiten opiniones, contando cada repetición la cuarta parte que la primera vez (los modelos de lenguaje hacen [algo parecido](https://arxiv.org/abs/2610.06192)), y dos formas prudentes de hacer la media. Escribimos qué contaría como éxito antes de medir.
 
@@ -115,7 +136,7 @@ En un solo relevo limpio como este, pasar unas probabilidades bien medidas darí
 | **25 idiomas**, 14.761 textos, clasificadores sencillos: aciertos | 66 % | 67 % | 67 % | **69 %** |
 | Falsa seguridad | 19,6 % | 0,0 % | 0,1 % | **0,2 %** |
 | **Inglés**, 1.568 personas, clasificadores sencillos: aciertos | 74 % | 74 % | 74 % | **76 %** |
-| Falsa seguridad | 19,1 % | 0,1 % | 0,1 % | **0,6 %** |
+| Falsa seguridad | 19,1 % | 0,1 % | 0,1 % | **0,5 %** |
 | **Un modelo de lenguaje**, 120 personas, inglés y español: aciertos | 84 % | 81 % | 80 % | **81 %** |
 | Falsa seguridad | 14,5 % | 0,1 % | 0,6 % | **2,7 %** |
 | **Una de las seis miente** e inventa mensajes: falsa seguridad | sin probar | sin probar | 12,9 % | **2,0 %** |
@@ -135,7 +156,7 @@ Lo que sacamos de aquí:
 | Sumarlo todo (Hunchcard hasta la 0.4) | 50,3 % / 7,3 % | 57,7 % / 7,8 % |
 | **Lo anterior pierde peso (Hunchcard 0.5)** | **59,2 % / 0,3 %** | **63,9 % / 0,2 %** |
 
-- **Nuestra propia ficha lo hacía mal.** Sumarlo todo sirve para una necesidad, que no cambia, y no para un sentimiento. Con lo que necesita un cliente pasa al revés: 94 % de aciertos sumándolo todo y 36 % si pierde peso. Por eso solo se desvanece `emotion`.
+- **Nuestra propia ficha lo hacía mal.** Sumarlo todo sirve para una necesidad, que no cambia, y no para un sentimiento. Con lo que necesita un cliente pasa al revés: 94 % de aciertos sumándolo todo y 36 % si pierde tanto peso. Por eso solo `emotion` se desvanece así.
 - La mejora frente a mirar solo el último mensaje es pequeña. Lo importante es no sumar.
 - **Aprender cómo suele sentirse cada persona no ayudó.** Lo probamos con seis personas y hasta 1.000 frases de cada una. Con pocas frases fue peor, seguramente porque un puñado de frases muestra un momento y no una costumbre (`experiments/usual_self.py`). No está en la librería.
 - Son diálogos escritos o actuados, y los lectores son clasificadores sencillos. En 16 diálogos actuados de IEMOCAP el lector solo acertó el 22 %, muy poco para sacar grandes conclusiones, pero sumarlo todo llegó a un 39 % de falsa seguridad, frente al 2 % si lo anterior pierde peso (`experiments/changing_feelings.py`).

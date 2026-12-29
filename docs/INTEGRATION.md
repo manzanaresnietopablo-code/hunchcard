@@ -21,6 +21,8 @@ card.claim("need").observe(evidence)
 
 Add messages in the order they were written. If the claim is about `emotion`, each new message weakens the earlier ones, because feelings change as people talk. For another topic that can change that fast, use `observe(evidence, fade=0.3)`. Do not do it with needs: in our test it broke them.
 
+For needs, the card already allows for a change of subject. If yours cannot change during a conversation, use `observe(evidence, change=0)`.
+
 ## 3. Say who you trust
 
 ```python
@@ -57,7 +59,22 @@ decide(confidence, harm=3).action  # "act", "ask" or "get_permission"
 TEAM.tune([(claim, "refund"), (other_claim, "late delivery")])  # about 100 past cases
 ```
 
-Each pair is a claim as it was when you had to decide, and what the customer really needed. This changes how sure the agents are, not what they think, and unknown agents keep their limit. In our tests, 100 past conversations raised the customers handled from 63% to 70% on average, with a similar share of mistakes. With fewer than 50 the result varies a lot.
+Each pair is a claim as it was when you had to decide, and what the customer really needed. This changes how sure the agents are, not what they think, and unknown agents keep their limit. In our tests, 100 past conversations raised the customers handled from 62% to 70% on average, with a similar share of mistakes. With fewer than 50 the result varies a lot.
+
+## 7. Set a limit for mistakes, and ask well
+
+```python
+from hunchcard import decide
+
+bar = TEAM.limit_mistakes(past_cases, most=0.05)   # pairs of (claim, what it really was)
+need, confidence = card.best("need", TEAM)
+if bar is not None and decide(confidence, at_least=bar).action == "act":
+    ...
+else:
+    first, second = card.claim("need").options(TEAM)   # "Is it about X or Y, or something else?"
+```
+
+`limit_mistakes` returns `None` when your past conversations cannot support the promise. Use conversations that you did not use for `tune`, and repeat it when your customers change.
 
 ## Before you go live
 

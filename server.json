@@ -3,7 +3,7 @@
   "name": "io.github.manzanaresnietopablo-code/hunchcard",
   "title": "Hunchcard",
   "description": "Share evidence, not rumours, about what a person needs or feels, and know when to ask.",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "repository": {
     "url": "https://github.com/manzanaresnietopablo-code/hunchcard",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "hunchcard",
-      "version": "0.5.2",
+      "version": "0.6.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

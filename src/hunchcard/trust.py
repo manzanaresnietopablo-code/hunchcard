@@ -15,6 +15,23 @@ from dataclasses import dataclass, field, replace
 START = 0.7
 _GRID = [i / 20 for i in range(21)]
 _SHARPEST = 4.0
+BARS = (0.95, 0.93, 0.9, 0.8, 0.7, 0.5)  # what limit_mistakes chooses from
+
+
+def worst_error(wrong: int, total: int, doubt: float) -> float:
+    """The highest error rate that would still give so few mistakes with probability `doubt` (Clopper-Pearson)."""
+    if wrong >= total:
+        return 1.0
+
+    def chance(p: float) -> float:  # of `wrong` mistakes or fewer
+        logs = [math.lgamma(total + 1) - math.lgamma(k + 1) - math.lgamma(total - k + 1) + k * math.log(p) + (total - k) * math.log1p(-p) for k in range(wrong + 1)]
+        return sum(map(math.exp, logs))
+
+    low, high = 0.0, 1.0
+    for _ in range(50):
+        mid = (low + high) / 2
+        low, high = (mid, high) if chance(mid) > doubt else (low, mid)
+    return high
 
 
 @dataclass
@@ -79,6 +96,25 @@ class Trust:
 
         self.sharpness = max((i / 20 for i in range(4, int(_SHARPEST * 20) + 1)), key=score)
         return self.sharpness
+
+    def limit_mistakes(self, cases, most: float, sure: float = 0.95) -> float | None:
+        """How sure an agent must be to act alone if you accept `most` mistakes among those cases (0.03 = 3%).
+
+        `cases` are pairs of (claim, what it really was), like in tune(), but use
+        others: call tune() first, with different conversations. The limit then
+        holds with probability `sure`, as long as new people are like the past ones.
+        Pass the result to decide(..., at_least=bar). None means that these cases
+        cannot support the promise: always ask, or collect more of them.
+        """
+        if not 0 < most < 1 or not 0 < sure < 1:
+            raise ValueError("most and sure go between 0 and 1")
+        done = [(p, h == truth) for c, truth in cases for h, p in [c.best(self)]]
+        good = None
+        for bar in BARS:
+            acted = [ok for p, ok in done if p >= bar - 1e-9]
+            if acted and worst_error(acted.count(False), len(acted), (1 - sure) / len(BARS)) <= most:
+                good = bar
+        return good
 
     def _fit(self, record, w: float) -> float:
         score = -self.patience * (w - self.default) ** 2

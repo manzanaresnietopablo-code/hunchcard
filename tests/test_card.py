@@ -185,10 +185,46 @@ def test_feelings_fade_and_needs_do_not():
     for topic, first in (("emotion", .1**.3), ("need", .1)):
         c = Claim(topic, {"x": .5, "y": .5})
         c.observe(Evidence("1", "a", "n", {"x": 1, "y": .1}))
-        c.observe(Evidence("2", "a", "n", {"x": .5, "y": .5}))
+        c.observe(Evidence("2", "a", "n", {"x": .5, "y": .5}), change=0)
         c.observe(Evidence("2", "b", "n", {"x": .5, "y": .5}))  # same message, another reader
         c.observe(Evidence("1", "a", "n", {"x": 1, "y": .1}))  # seen before
         assert len(c.evidence) == 3 and math.isclose(c.evidence[0].likelihood["y"], first)
+
+
+def need(topic="need", n=8, change=None):
+    c = Claim(topic, {"taxi": .3, "hotel": .3, "food": .4})
+    for i in range(n):
+        c.observe(Evidence(f"m{i}", "a", "n", {"taxi": .05, "hotel": .05, "food": 1}), **({} if change is None else {"change": change}))
+    return c
+
+
+def test_a_change_of_subject_is_noticed():
+    me = Trust(known={"a"})
+    for change, noticed in ((None, True), (0, False)):
+        c = need(change=change)
+        assert c.best(me)[0] == "food"
+        for i in range(3):
+            c.observe(Evidence(f"new{i}", "a", "n", {"taxi": 1, "hotel": .05, "food": .05}), **({} if change is None else {"change": change}))
+        assert (c.best(me)[0] == "taxi") == noticed
+
+
+def test_past_messages_cannot_make_anyone_surer_than_a_change_allows():
+    c = need(n=60)
+    c.observe(Evidence("flat", "a", "n", {"taxi": 1, "hotel": 1, "food": 1}))
+    b = c.belief(Trust(known={"a"}, sharpness=1))
+    assert abs(b["food"] - .95) < 1e-9 and all(.01 <= v <= 1 for e in c.evidence for v in e.likelihood.values())
+    assert Card("p", "a", claims=[c]).validate()
+
+
+@pytest.mark.parametrize("change", [-.1, 1, float("nan")])
+def test_change_has_limits(change):
+    with pytest.raises(ValueError):
+        need(change=change)
+
+
+def test_options_are_the_likeliest():
+    c = Claim("need", {"a": .2, "b": .5, "c": .3})
+    assert c.options() == ["b", "c"] and c.options(most=1) == ["b"]
 
 
 def test_a_change_of_mood_is_noticed():
@@ -290,6 +326,11 @@ def test_vectors_shared_with_javascript():
     for v in json.loads((Path(__file__).parent / "vectors.json").read_text(encoding="utf-8")):
         if "evidence_id" in v:
             assert evidence_id(*v["evidence_id"]) == v["result"]
+        elif "observe" in v:
+            c = Claim(v["observe"]["topic"], v["observe"]["prior"])
+            for e in v["observe"]["evidence"]:
+                c.observe(Evidence(**e))
+            assert c.belief(Trust(set(v["known"]))) == pytest.approx(v["result"])
         else:
             a, b = (Claim(**{**c, "evidence": [Evidence(**e) for e in c["evidence"]]}) for c in v["merge"])
             assert a.merge(b).belief(Trust(set(v["known"]), v["weights"], sharpness=v["sharpness"])) == pytest.approx(v["result"])

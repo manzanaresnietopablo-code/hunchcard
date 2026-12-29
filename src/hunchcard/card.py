@@ -11,6 +11,7 @@ import json
 import math
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 
@@ -22,6 +23,7 @@ SENSITIVE = {"emotion"}  # topics refused at work and in education
 RESTRICTED_CONTEXTS = {"workplace", "education"}
 DEFAULT_TTL = {"emotion": timedelta(hours=1)}
 DEFAULT_FADE = {"emotion": 0.3}  # measured in experiments/changing_feelings.py
+CHANGE = 0.03  # how likely a need is to change between two messages: experiments/changing_needs.py
 LANG = re.compile(r"[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")
 OTHER_TTL = timedelta(days=30)
 CLOCK_SKEW = timedelta(minutes=5)
@@ -167,23 +169,62 @@ class Claim:
         h = max(b, key=b.get)
         return h, b[h]
 
-    def observe(self, ev: Evidence, fade: float | None = None) -> None:
+    def options(self, trust: Trust | None = None, most: int = 2) -> list[str]:
+        """What to offer when asking: "Is it about the refund or the delivery?" Always leave room for another answer.
+
+        In our tests, when the agent was not sure, the right answer was one of the
+        two likeliest at least 96% of the times (experiments/error_limit.py).
+        """
+        b = self.belief(trust)
+        return sorted(b, key=b.get, reverse=True)[:most]
+
+    def observe(self, ev: Evidence, fade: float | None = None, change: float = CHANGE) -> None:
         """Add a reading. An agent that reads the same message again adds nothing.
+
+        People change the subject. `change` is how likely that is between two
+        messages, and it limits how sure earlier messages can make anyone. Use 0 if
+        the claim is about something that stays the same.
 
         What someone feels can change from one message to the next, so a new message
         weakens the earlier ones: each keeps `fade` of its weight, from 0 (only the
-        last message counts) to 1 (all count the same). By default 0.3 for "emotion"
-        and 1 for anything else: what someone needs does not fade as they talk.
-        Add messages in the order they were written.
+        last message counts) to 1 (all count the same). It replaces `change`, and it
+        is 0.3 by default for "emotion". Add messages in the order they were written.
         """
-        fade = DEFAULT_FADE.get(self.topic, 1.0) if fade is None else fade
-        if not 0 <= fade <= 1:
-            raise ValueError("fade goes from 0 to 1")
+        fade = DEFAULT_FADE.get(self.topic) if fade is None else fade
+        if not 0 <= (0 if fade is None else fade) <= 1 or not 0 <= change < 1:
+            raise ValueError("fade goes from 0 to 1, and change from 0 to less than 1")
         if any(e.key == ev.key for e in self.evidence):
             return
-        if fade < 1 and all(e.id != ev.id for e in self.evidence):
+        new = all(e.id != ev.id for e in self.evidence)
+        if new and fade is None:
+            fade = self._keep(change)
+        if new and fade < 1:
             self.evidence = [replace(e, likelihood={h: v**fade for h, v in e.likelihood.items()}) for e in self.evidence]
         self.evidence.append(ev)
+
+    def _keep(self, change: float) -> float:
+        """How much weight the past keeps if the subject may have changed with this probability."""
+        moved, readers = dict.fromkeys(self.prior, 0.0), Counter(e.id for e in self.evidence)
+        for e in self.evidence:
+            for h in moved:
+                moved[h] += START * math.log(e.likelihood[h]) / readers[e.id]
+        top = max(moved.values())
+
+        def belief(keep: float) -> dict[str, float]:
+            raw = {h: p * math.exp(keep * (moved[h] - top)) for h, p in self.prior.items()}
+            total = sum(raw.values())
+            return {h: v / total for h, v in raw.items()}
+
+        now = belief(1.0)
+        best = max(now, key=now.get)
+        goal = (1 - change) * now[best] + change * self.prior[best]
+        if goal >= now[best]:
+            return 1.0
+        low, high = 0.0, 1.0
+        for _ in range(40):
+            mid = (low + high) / 2
+            low, high = (mid, high) if belief(mid)[best] < goal else (low, mid)
+        return high
 
     def correct(self, value: str, by: str) -> None:
         """The person says what is true, and agent `by` heard it. Any word they choose is valid."""

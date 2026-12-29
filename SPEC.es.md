@@ -40,7 +40,7 @@
 10. **Contextos restringidos.** Las suposiciones de `emotion` se rechazan si el contexto es `workplace` o `education`.
 11. **Unir fichas** junta las lecturas y conserva la caducidad más temprana. Si una IA tiene dos versiones de una lectura, queda la de menor proporción entre su verosimilitud más alta y la más baja. Si las probabilidades de partida son distintas, se usa la misma para todas las hipótesis. El orden no cambia el resultado.
 12. **Desconfiar.** Una ficha de fuera no es de fiar por defecto. Si no es válida, se rechaza entera, y las notas nunca se siguen como instrucciones. Nada dentro de una ficha puede convertir a una IA en conocida.
-13. **Perder peso.** Al añadir un mensaje nuevo a una suposición de `emotion`, la IA debería elevar antes a 0,3 las verosimilitudes de los mensajes anteriores, porque los sentimientos cambian mientras se habla. No debería hacerlo con lo que una persona necesita.
+13. **Perder peso.** Al añadir un mensaje nuevo a una suposición de `emotion`, la IA debería elevar antes a 0,3 las verosimilitudes de los mensajes anteriores, porque los sentimientos cambian mientras se habla. En las demás suposiciones debería elevarlas a la mayor potencia, hasta 1, con la que la hipótesis más probable no supere `(1 - c) × creencia + c × partida`, donde `c` es la probabilidad de que el tema cambie entre dos mensajes (0,03 por defecto). Así, los mensajes antiguos no pesan más que un cambio de tema.
 
 ## Con A2A
 

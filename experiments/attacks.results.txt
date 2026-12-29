@@ -1,8 +1,8 @@
                        geometric mean  cards, strangers  cards, after 50  liar in the team
                       right  false c.   right  false c.  right  false c.   right  false c.
-nobody lies               0.75  0.002       0.76  0.009      0.77  0.025       0.75  0.011   trust in the liar after 50: 0.70, in another: 0.90
-invents messages          0.17  0.129       0.46  0.020      0.76  0.025       0.00  0.989   trust in the liar after 50: 0.00, in another: 0.90
-silences evidence         0.17  0.129       0.75  0.000      0.76  0.007       0.74  0.000   trust in the liar after 50: 0.70, in another: 0.90
-twists evidence           0.17  0.129       0.38  0.020      0.76  0.025       0.19  0.224   trust in the liar after 50: 0.00, in another: 0.90
-fakes a statement         0.17  0.129       0.56  0.018      0.75  0.024       0.00  0.989   trust in the liar after 50: 0.10, in another: 0.90
+nobody lies               0.74  0.002       0.76  0.009      0.77  0.025       0.76  0.011   trust in the liar after 50: 0.70, in another: 0.90
+invents messages          0.16  0.129       0.46  0.020      0.76  0.024       0.00  0.989   trust in the liar after 50: 0.00, in another: 0.90
+silences evidence         0.16  0.129       0.74  0.000      0.76  0.007       0.74  0.000   trust in the liar after 50: 0.70, in another: 0.90
+twists evidence           0.16  0.129       0.37  0.018      0.76  0.024       0.19  0.225   trust in the liar after 50: 0.00, in another: 0.90
+fakes a statement         0.16  0.129       0.56  0.018      0.75  0.022       0.00  0.989   trust in the liar after 50: 0.10, in another: 0.90
 statement from the future: refused, a statement cannot come from the future

@@ -56,12 +56,30 @@ export function belief(claim, by = trust()) {
 
 const strength = e => { const v = Object.values(e.likelihood); return Math.log(Math.max(...v) / Math.min(...v)); };
 
-/** Add a reading. A new message weakens the earlier ones by `fade`: 0.3 for "emotion", 1 (no change) for anything else. */
-export function observe(claim, ev, { fade = claim.topic === 'emotion' ? 0.3 : 1 } = {}) {
-  if (!(fade >= 0 && fade <= 1)) throw new RangeError('fade goes from 0 to 1');
+/** How much weight the past keeps if the subject may have changed with this probability. */
+function keep(claim, change) {
+  const names = Object.keys(claim.prior), readers = new Map();
+  for (const e of claim.evidence) readers.set(e.id, (readers.get(e.id) ?? 0) + 1);
+  const moved = names.map(h => claim.evidence.reduce((s, e) => s + START * Math.log(e.likelihood[h]) / readers.get(e.id), 0)), top = Math.max(...moved);
+  const at = k => { const raw = names.map((h, i) => claim.prior[h] * Math.exp(k * (moved[i] - top))), sum = raw.reduce((a, b) => a + b); return raw.map(v => v / sum); };
+  const now = at(1), best = now.indexOf(Math.max(...now)), goal = (1 - change) * now[best] + change * claim.prior[names[best]];
+  if (goal >= now[best]) return 1;
+  let low = 0, high = 1;
+  for (let i = 0; i < 40; i++) { const mid = (low + high) / 2; if (at(mid)[best] < goal) low = mid; else high = mid; }
+  return high;
+}
+
+/**
+ * Add a reading. People change the subject: `change` is how likely that is between two messages, and it limits how sure
+ * the earlier ones can make anyone. `fade` replaces it with a fixed loss of weight, and it is 0.3 by default for "emotion".
+ */
+export function observe(claim, ev, { fade = claim.topic === 'emotion' ? 0.3 : null, change = 0.03 } = {}) {
+  if (!((fade ?? 0) >= 0 && (fade ?? 0) <= 1 && change >= 0 && change < 1)) throw new RangeError('fade goes from 0 to 1, and change from 0 to less than 1');
   if (claim.evidence.some(e => e.id === ev.id && e.by === ev.by)) return;
-  if (claim.evidence.every(e => e.id !== ev.id))
+  if (claim.evidence.every(e => e.id !== ev.id)) {
+    fade ??= keep(claim, change);
     claim.evidence = claim.evidence.map(e => ({ ...e, likelihood: Object.fromEntries(Object.entries(e.likelihood).map(([h, v]) => [h, v ** fade])) }));
+  }
   claim.evidence.push(ev);
 }
 

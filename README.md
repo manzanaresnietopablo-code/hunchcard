@@ -2,7 +2,7 @@
 
 **A shared, cautious way for AI agents to say what they think they know about a person.**
 
-[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.5, experimental
+[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.6, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
 
@@ -75,9 +75,9 @@ It needs a CSV file with three columns (`conversation`, `text`, `need`) and tell
 
 | What the second agent gets | Handled without asking again | Wrong, of those |
 |---|---|---|
-| Nothing | 12% | 4.5% |
-| The first agent's guess, as a fact | 100% | 8.7% |
-| **A Hunchcard** | **70%** | **2.4%** |
+| Nothing | 11% | 3.7% |
+| The first agent's guess, as a fact | 100% | 9.2% |
+| **A Hunchcard** | **69%** | **2.3%** |
 | Everything the customer wrote | 82% | 1.1% |
 
 In a single clean handoff like this one, passing on well-measured probabilities would do the same as a card. The card makes the difference when several agents repeat what they heard, as in the next test.
@@ -87,24 +87,45 @@ In a single clean handoff like this one, passing on well-measured probabilities 
 | | Six agents talking | Passed through four agents | Bouncing between them |
 |---|---|---|---|
 | **Out of the box** | | | |
-| Count every opinion | 97%, 9.5% wrong | 77%, 1.8% wrong | 92%, 3.4% wrong |
-| Average, geometric mean | 2% to 6%, 0% wrong | 1% to 2%, 0% wrong | 1% to 2%, 0% wrong |
-| **Hunchcard** | **51%, 0.8% wrong** | **63%, 1.6% wrong** | **63%, 1.6% wrong** |
+| Count every opinion | 97%, 9.6% wrong | 76%, 1.8% wrong | 91%, 3.5% wrong |
+| Average, geometric mean | 2% to 5%, 0% wrong | 1% to 2%, 0% wrong | 1% to 2%, 0% wrong |
+| **Hunchcard** | **50%, 0.8% wrong** | **62%, 1.5% wrong** | **62%, 1.5% wrong** |
 | **After tuning each one with 1,000 past conversations** | | | |
-| Count every opinion | 86%, 5.8% wrong | 67%, 1.6% wrong | 67%, 1.8% wrong |
-| Geometric mean | 64%, 1.6% wrong | 68%, 1.6% wrong | 68%, 1.6% wrong |
-| **Hunchcard** | **70%, 1.6% wrong** | **75%, 1.7% wrong** | **75%, 1.7% wrong** |
+| Count every opinion | 86%, 5.8% wrong | 66%, 1.7% wrong | 66%, 1.7% wrong |
+| Geometric mean | 65%, 1.9% wrong | 68%, 1.6% wrong | 68%, 1.6% wrong |
+| **Hunchcard** | **69%, 1.6% wrong** | **74%, 1.8% wrong** | **74%, 1.8% wrong** |
 | One agent that reads everything | 84%, 0.7% wrong | | |
 
 - **Without your own data to tune with, Hunchcard was the only one that worked in the three situations.** Averaging hardly ever dares to act. Counting every opinion is fine until an agent speaks twice.
-- **After tuning, the lead is real but moderate:** 6 to 8 more customers handled out of every 100 than the averages, with similar errors (95% margins of 2 to 3 points).
-- **What it saves depends on the price of a mistake.** If the bar for acting follows that price, a tuned Hunchcard was the cheapest of the three when a mistake cost five questions or more, by 1% to 13%. Out of the box, counting every opinion was cheaper when mistakes cost less than fifteen questions or more than twenty, because a Hunchcard never claims more than 95% (`experiments/costs.py`).
+- **After tuning, the lead is real but moderate:** 4 to 6 more customers handled out of every 100 than the averages, with similar errors (95% margins of 2 to 3 points).
+- **What it saves depends on the price of a mistake.** If the bar for acting follows that price, a tuned Hunchcard was the cheapest of the three when a mistake cost five questions or more, by 2% to 7%. Out of the box, counting every opinion was cheaper when mistakes cost less than fifteen questions or more than twenty, because a Hunchcard never claims more than 95% (`experiments/costs.py`).
 - **About 100 past conversations are enough to tune it.** `Trust.tune` then handled 70% on average, and mistakes stayed under 2.2% in every sample (`experiments/how_much_data.py`). With 10 or 25 the result varies a lot.
-- **With other data the result was mixed.** We repeated the test, unchanged, with 2,000 spoken conversations from [Taskmaster-2](https://github.com/google-research-datasets/Taskmaster). Out of the box Hunchcard handled 89% with 0.1% wrong, while averaging handled 2% to 6%. After tuning it handled 4 points more than the averages, but tied with counting every opinion, at 98% (`experiments/replication.py`).
-- **Most of the time it does not need to ask.** Listening as the customer talks, it was sure of the need in 79% of the conversations (2.0% wrong). If it can act in a way that suits the two likeliest needs, 90% (1.1% wrong). See `experiments/without_asking.py`.
+- **With other data the result was mixed.** We repeated the test, unchanged, with 2,000 spoken conversations from [Taskmaster-2](https://github.com/google-research-datasets/Taskmaster). Out of the box Hunchcard handled 88% with 0.1% wrong, while averaging handled 2% to 5%. After tuning it handled 4 points more than the averages, but tied with counting every opinion, at 98% (`experiments/replication.py`).
+- **Most of the time it does not need to ask.** Listening as the customer talks, it was sure of the need in 85% of the conversations (2.5% wrong). If it can act in a way that suits the two likeliest needs, 95% (1.5% wrong). See `experiments/without_asking.py`.
 - **If one agent can read everything, do that.** It cost about half as much. Hunchcard is for when it cannot. The shared card had no emails, phones, addresses or order numbers, which appear in the customer's messages in up to a third of the conversations.
-- **With a language model** that had read the company's definitions, the relay handled 60% of 40 customers and 4% of those were wrong. Counting every opinion handled 73% with 3% wrong, so with so few cases there is no winner. Without the definitions, 11% were wrong.
+- **With a language model** that had read the company's definitions, the relay handled 58% of 40 customers and 4% of those were wrong. Counting every opinion handled 70% with 4% wrong, so with so few cases there is no winner. Without the definitions, 11% were wrong.
 - A card without notes takes about 2.7 kB, eleven times more than the customer's text. Merging two takes 0.1 ms.
+
+**When the customer changes the subject.** First a restaurant, then a taxi. We measured each message after the first one, in two sets of conversations where most customers do this, and in two where nobody does (`experiments/changing_needs.py`).
+
+| Right / false certainty | Adding everything (until 0.5.2) | **Hunchcard 0.6** |
+|---|---|---|
+| Subject changes: [SGD](https://github.com/google-research-datasets/dstc8-schema-guided-dialogue), 27,742 messages | 68.9% / 17.8% | **77.1% / 4.4%** |
+| Subject changes: [MultiWOZ](https://github.com/budzianowski/multiwoz), 5,251 messages | 59.0% / 26.0% | **67.6% / 11.4%** |
+| One need: ABCD, 1,001 conversations | 94.4% / 1.1% | 93.8% / 0.8% |
+| One need: Taskmaster-2, 2,000 conversations | 98.9% / 0.2% | 98.4% / 0.1% |
+
+- **This was another mistake of ours.** The card stayed on the first need, and was sure of it.
+- **It still takes two or three messages to follow the change.** In the first message after it, it is right only 23% to 31% of the time, like before. What improves is what comes next, and how sure it is.
+- Our first idea worked in SGD and failed in ABCD, where it lost 14 points, so we discarded it. The one that stayed was chosen with separate data and then frozen. MultiWOZ and Taskmaster-2 were only used to check it.
+- Language models [have this problem too](https://arxiv.org/abs/2609.32520).
+
+**A limit for mistakes.** `Trust.limit_mistakes` takes past conversations and the share of mistakes you accept, and answers how sure to be (`experiments/error_limit.py`).
+
+- **The limit held.** We drew past conversations 2,000 times for each case. The limit was broken in 0.1% of the draws at most, and we allowed 5%. Choosing the bar by eye broke a 2% limit in about half of the draws.
+- **It asks for data.** With 1,000 past conversations and a 5% limit, an agent could handle 75% of ABCD alone. With 100 it could almost never promise anything, and it says so.
+- **It only holds if new customers are like the past ones.** When only the three hardest needs arrived, a 3% limit ended in 5% of mistakes. Check it again when things change.
+- **When it has to ask, two options are enough.** Halfway through a conversation, if the agent was not sure, the right need was one of the two likeliest 97% of the time in ABCD and 99% in Taskmaster-2. `Claim.options` gives them.
 
 **Feelings, in many languages.** Six agents each read up to two messages from a person and then talk in pairs for five rounds. "False certainty" means ending up wrong while more than 90% sure. The rivals are agents that repeat opinions, counting each repetition a quarter as much as the first time (language models do [something like that](https://arxiv.org/abs/2610.06192)), and two cautious ways of averaging. We wrote down what would count as success before measuring.
 
@@ -113,7 +134,7 @@ In a single clean handoff like this one, passing on well-measured probabilities 
 | **25 languages**, 14,761 texts, simple classifiers: right | 66% | 67% | 67% | **69%** |
 | False certainty | 19.6% | 0.0% | 0.1% | **0.2%** |
 | **English**, 1,568 people, simple classifiers: right | 74% | 74% | 74% | **76%** |
-| False certainty | 19.1% | 0.1% | 0.1% | **0.6%** |
+| False certainty | 19.1% | 0.1% | 0.1% | **0.5%** |
 | **A language model**, 120 people, English and Spanish: right | 84% | 81% | 80% | **81%** |
 | False certainty | 14.5% | 0.1% | 0.6% | **2.7%** |
 | **One of the six lies**, inventing messages: false certainty | not tested | not tested | 12.9% | **2.0%** |
@@ -133,7 +154,7 @@ What we take from this:
 | Add everything up (Hunchcard until 0.4) | 50.3% / 7.3% | 57.7% / 7.8% |
 | **Earlier messages fade (Hunchcard 0.5)** | **59.2% / 0.3%** | **63.9% / 0.2%** |
 
-- **Our own card was getting this wrong.** Adding everything up suits a need, which stays the same, and not a feeling. With customer needs it is the other way round: 94% right adding everything, 36% when it fades. So only `emotion` fades.
+- **Our own card was getting this wrong.** Adding everything up suits a need, which stays the same, and not a feeling. With customer needs it is the other way round: 94% right adding everything, 36% when it fades that much. So only `emotion` fades like this.
 - The gain over looking only at the last message is small. What matters is not adding up.
 - **Learning how each person usually feels did not help.** We tried it with six people and up to 1,000 lines each. With few lines it made things worse, probably because a handful of lines shows a mood and not a habit (`experiments/usual_self.py`). It is not in the library.
 - These dialogues were written or acted, and the readers are simple classifiers. On 16 acted dialogues from IEMOCAP the reader was right only 22% of the time, too little to conclude much, but adding everything up reached 39% false certainty against 2% with fading (`experiments/changing_feelings.py`).

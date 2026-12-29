@@ -1,0 +1,48 @@
+
+SGD, what the customer needs: 27742 lines, 13% right after a change
+                               right  after a change  false certainty  surprise   less than adding   less than fading
+add everything up              68.9%           22.7%            17.8%     1.214   +0.000 ±0.000   -0.519 ±0.039
+only the last message          53.2%           93.5%             0.0%     1.638   -0.424 ±0.049   -0.943 ±0.015
+fade 0.7                       80.6%           48.9%             0.5%     0.695   +0.519 ±0.039   +0.000 ±0.000
+notice changes, 0.3            81.9%           57.8%             1.4%     0.656   +0.558 ±0.039   +0.040 ±0.004
+exact filter, 0.1              80.8%           27.8%             0.6%     0.580   +0.634 ±0.037   +0.115 ±0.008
+
+ABCD, where the need never changes, at the end of the conversation: adding everything 94.4%, fade 0.7 79.3%, notice changes, 0.3 80.0%
+
+--- the second idea, frozen at 0.03 ---
+
+SGD: 27742 lines, 13% right after a change
+  add everything up    right 68.9%, right after a change 22.7%, false certainty 17.8%, surprise 1.214
+  leak 0.03            right 77.1%, right after a change 22.6%, false certainty 4.4%, surprise 0.709
+  gain: right +8.3% ±0.6%, surprise +0.505 ±0.029
+
+MultiWOZ: 5251 lines, 33% right after a change
+  add everything up    right 59.0%, right after a change 31.0%, false certainty 26.0%, surprise 1.477
+  leak 0.03            right 67.6%, right after a change 31.4%, false certainty 11.4%, surprise 0.991
+  gain: right +8.6% ±0.9%, surprise +0.486 ±0.033
+
+ABCD: 1001 conversations with one need, at the end
+  add everything up: right 94.4%, false certainty 1.1%, surprise 0.274
+  leak 0.03: right 93.8%, false certainty 0.8%, surprise 0.329
+
+Taskmaster-2: 2000 conversations with one need, at the end
+  add everything up: right 98.9%, false certainty 0.2%, surprise 0.091
+  leak 0.03: right 98.4%, false certainty 0.1%, surprise 0.139
+
+--- feelings ---
+
+MELD, feelings: 1864 lines, 54% right after a change
+                               right  after a change  false certainty  surprise   less than adding   less than fading
+add everything up              50.3%           34.1%             7.3%     1.658   +0.000 ±0.000   -0.451 ±0.067
+only the last message          58.7%           48.3%             0.1%     1.220   +0.437 ±0.072   -0.014 ±0.010
+fade 0.3                       59.2%           47.5%             0.3%     1.206   +0.451 ±0.067   +0.000 ±0.000
+notice changes, 0.7            59.0%           47.4%             0.4%     1.204   +0.453 ±0.067   +0.002 ±0.003
+exact filter, 0.7              59.2%           47.7%             0.2%     1.201   +0.456 ±0.068   +0.005 ±0.003
+
+DailyDialog, feelings: 1955 lines, 38% right after a change
+                               right  after a change  false certainty  surprise   less than adding   less than fading
+add everything up              57.7%           40.7%             7.8%     1.190   +0.000 ±0.000   -0.217 ±0.050
+only the last message          62.6%           58.8%             0.1%     1.008   +0.182 ±0.062   -0.035 ±0.019
+fade 0.5                       63.7%           52.0%             0.6%     0.973   +0.217 ±0.050   +0.000 ±0.000
+notice changes, 0.5            64.3%           53.1%             1.2%     0.971   +0.219 ±0.049   +0.002 ±0.006
+exact filter, 0.5              64.5%           53.5%             0.5%     0.962   +0.228 ±0.050   +0.011 ±0.007
