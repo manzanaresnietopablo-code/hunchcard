@@ -2,7 +2,7 @@
 
 **Una forma común y prudente de que las IAs se digan lo que creen saber de una persona.**
 
-[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.4, experimental
+[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.5, experimental
 
 *Hunch* significa «corazonada» en inglés: una suposición a partir de pequeñas señales.
 
@@ -98,6 +98,19 @@ Lo que sacamos de aquí:
 - **Con un modelo de lenguaje y tres mensajes por persona, hacer la media fue igual de bueno.** Las seis IAs compartían modelo, así que compartían sus errores.
 - Con conversaciones más largas, Hunchcard se adelantó: con unos 7 mensajes y errores que cuestan el triple que un acierto, logró 0,94 puntos frente a 0,87 de la media geométrica. Esas conversaciones se hicieron juntando mensajes de personas distintas que sentían lo mismo, así que falta una prueba real.
 - Cuando los mensajes dicen poco, preguntar siempre es casi tan bueno como cualquier otra cosa.
+
+**Sentimientos que cambian mientras se habla.** Una IA lee una conversación frase a frase. Elegimos el ajuste con una parte de [MELD](https://github.com/declare-lab/MELD) (una serie de televisión), lo medimos una sola vez con otra parte y lo repetimos sin tocar nada con DailyDialog (diálogos escritos, tal como los publica [RECCON](https://github.com/declare-lab/RECCON)).
+
+| Aciertos / falsa seguridad | MELD, 1.864 frases | DailyDialog, 1.955 frases |
+|---|---|---|
+| Solo el último mensaje | 58,7 % / 0,1 % | 62,6 % / 0,1 % |
+| Sumarlo todo (Hunchcard hasta la 0.4) | 50,3 % / 7,3 % | 57,7 % / 7,8 % |
+| **Lo anterior pierde peso (Hunchcard 0.5)** | **59,2 % / 0,3 %** | **63,9 % / 0,2 %** |
+
+- **Nuestra propia ficha lo hacía mal.** Sumarlo todo sirve para una necesidad, que no cambia, y no para un sentimiento. Con lo que necesita un cliente pasa al revés: 94 % de aciertos sumándolo todo y 36 % si pierde peso. Por eso solo se desvanece `emotion`.
+- La mejora frente a mirar solo el último mensaje es pequeña. Lo importante es no sumar.
+- **Aprender cómo suele sentirse cada persona no ayudó.** Lo probamos con seis personas y hasta 1.000 frases de cada una. Con pocas frases fue peor, seguramente porque un puñado de frases muestra un momento y no una costumbre (`experiments/usual_self.py`). No está en la librería.
+- Son diálogos escritos o actuados, y los lectores son clasificadores sencillos. En 16 diálogos actuados de IEMOCAP el lector solo acertó el 22 %, muy poco para sacar grandes conclusiones, pero sumarlo todo llegó a un 39 % de falsa seguridad, frente al 2 % si lo anterior pierde peso (`experiments/changing_feelings.py`).
 
 Lo que falta: conversaciones en directo, varios modelos de lenguaje distintos y personas que juzguen el resultado. El modelo de lenguaje fue Claude Opus 5.6, que valoró frases mezcladas sin ver las respuestas. Sus valoraciones están en `experiments/llm_readings.json`; puede que ya conociera estos textos públicos. Los textos son de [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) y [BRIGHTER](https://brighter-dataset.github.io) y no se incluyen. Todo se puede repetir desde `experiments/`, donde también están los resultados completos.
 

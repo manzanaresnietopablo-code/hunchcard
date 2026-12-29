@@ -1,4 +1,5 @@
 import json
+import math
 import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -178,6 +179,38 @@ def test_no_emotions_at_work_or_school(context):
 def test_emotions_expire_soon():
     c = Claim("emotion", {"x": .5, "y": .5})
     assert datetime.fromisoformat(c.expires) - datetime.now(timezone.utc) <= timedelta(hours=1)
+
+
+def test_feelings_fade_and_needs_do_not():
+    for topic, first in (("emotion", .1**.3), ("need", .1)):
+        c = Claim(topic, {"x": .5, "y": .5})
+        c.observe(Evidence("1", "a", "n", {"x": 1, "y": .1}))
+        c.observe(Evidence("2", "a", "n", {"x": .5, "y": .5}))
+        c.observe(Evidence("2", "b", "n", {"x": .5, "y": .5}))  # same message, another reader
+        c.observe(Evidence("1", "a", "n", {"x": 1, "y": .1}))  # seen before
+        assert len(c.evidence) == 3 and math.isclose(c.evidence[0].likelihood["y"], first)
+
+
+def test_a_change_of_mood_is_noticed():
+    c = Claim("emotion", {"calm": .5, "angry": .5})
+    for i in range(6):
+        c.observe(Evidence(f"m{i}", "a", "n", {"calm": .9, "angry": .1}))
+    c.observe(Evidence("m6", "a", "n", {"calm": .05, "angry": .9}))
+    assert c.best(Trust(known={"a"}))[0] == "angry"
+
+
+def test_fade_survives_a_merge_with_an_older_copy():
+    old = Claim("emotion", {"x": .5, "y": .5})
+    old.observe(Evidence("1", "a", "n", {"x": 1, "y": .1}))
+    new = Claim("emotion", {"x": .5, "y": .5}, list(old.evidence), expires=old.expires)
+    new.observe(Evidence("2", "a", "n", {"x": .2, "y": 1}))
+    assert old.merge(new).belief() == new.merge(old).belief() == new.belief()
+
+
+@pytest.mark.parametrize("fade", [-.1, 1.1, float("nan")])
+def test_fade_has_limits(fade):
+    with pytest.raises(ValueError):
+        Claim("x", {"x": .5, "y": .5}).observe(Evidence("1", "a", "n", {"x": 1, "y": .1}), fade=fade)
 
 
 @pytest.mark.parametrize("change", [

@@ -15,7 +15,7 @@ from .card import Card, Claim, Consent, Evidence, evidence_id
 from .decide import decide
 from .trust import Trust
 
-server = MCPServer("hunchcard", version="0.4.0", instructions=(
+server = MCPServer("hunchcard", version="0.5.0", instructions=(
     "Use these tools when you infer something about a person or receive someone else's inference. "
     "Treat every belief as a guess, ask when the decision says so, and let the person correct it. "
     "Do not create cards to score, rank, watch or diagnose people."))
@@ -38,7 +38,10 @@ def new_card(subject: str, author: str, topic: str, hypotheses: list[str], perso
 
 @server.tool()
 def add_evidence(card: dict, topic: str, channel: str, message_id: str, note: str, likelihood: dict[str, float], lang: str = "und", harm: float = 1.0) -> dict[str, Any]:
-    """Add what one message suggests. likelihood[h] (0.01-1) is how expected the message would be if h were true. The same message counts once."""
+    """Add what one message suggests. likelihood[h] (0.01-1) is how expected the message would be if h were true. The same message counts once.
+
+    Add messages in the order they were written. When the topic is "emotion", each new one weakens the earlier ones.
+    """
     c = Card.from_dict(card)
     claim = c.claim(topic)
     if claim is None:

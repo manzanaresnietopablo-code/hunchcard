@@ -1,0 +1,25 @@
+dev, surprise by fade: 0.0: 1.331  0.1: 1.321  0.2: 1.315  0.3: 1.313  0.4: 1.317  0.5: 1.329  0.6: 1.352  0.7: 1.391  0.8: 1.453  0.9: 1.556  1.0: 1.728 
+chosen: 0.3
+
+MELD test, 1864 lines
+                                   right   false certainty  surprise   less surprise than adding everything
+only the last line                 58.7%              0.1%     1.220   +0.437 ±0.078
+everything counts the same         50.3%              7.3%     1.658   +0.000 ±0.000
+earlier lines fade, 0.3            59.2%              0.3%     1.206   +0.451 ±0.074
+fading against only the last line: surprise +0.014 ±0.010, right +0.5% ±1.0%
+
+DailyDialog, nothing chosen here, 1955 lines
+                                   right   false certainty  surprise   less surprise than adding everything
+only the last line                 62.6%              0.1%     1.008   +0.182 ±0.058
+everything counts the same         57.7%              7.8%     1.190   +0.000 ±0.000
+earlier lines fade, 0.3            63.9%              0.2%     0.979   +0.211 ±0.051
+fading against only the last line: surprise +0.030 ±0.011, right +1.3% ±1.2%
+
+IEMOCAP, 16 dialogues, with the MELD reader, 633 lines
+                                   right   false certainty  surprise   less surprise than adding everything
+only the last line                 22.4%              0.9%     1.907   +2.925 ±1.144
+everything counts the same         21.6%             39.0%     4.832   +0.000 ±0.000
+earlier lines fade, 0.3            22.6%              2.1%     1.968   +2.864 ±1.107
+fading against only the last line: surprise -0.061 ±0.045, right +0.2% ±1.0%
+
+what the customer needs (ABCD), 1001 conversations: right 94.4% adding everything, 35.9% with fade 0.3

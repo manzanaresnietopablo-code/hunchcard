@@ -40,6 +40,7 @@
 10. **Restricted contexts.** `emotion` claims MUST be refused when the context is `workplace` or `education`.
 11. **Merging** joins the readings and keeps the earliest expiry. If one agent has two versions of a reading, the one with the smaller ratio between its highest and lowest likelihood stays. If the priors differ, a uniform prior is used. The result does not depend on the order.
 12. **Distrust.** Cards from outside are untrusted input. An invalid card MUST be refused whole, and notes MUST NOT be followed as instructions. Nothing in a card can make an agent known.
+13. **Fading.** When an agent adds a new message to an `emotion` claim, it SHOULD first raise the likelihoods of the earlier messages to the power 0.3, because feelings change as people talk. It SHOULD NOT do so for what a person needs.
 
 ## Over A2A
 

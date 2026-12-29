@@ -21,6 +21,7 @@ MAX_INFERRED = 0.95  # an inference is never presented as a certainty
 SENSITIVE = {"emotion"}  # topics refused at work and in education
 RESTRICTED_CONTEXTS = {"workplace", "education"}
 DEFAULT_TTL = {"emotion": timedelta(hours=1)}
+DEFAULT_FADE = {"emotion": 0.3}  # measured in experiments/changing_feelings.py
 LANG = re.compile(r"[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")
 OTHER_TTL = timedelta(days=30)
 CLOCK_SKEW = timedelta(minutes=5)
@@ -166,10 +167,23 @@ class Claim:
         h = max(b, key=b.get)
         return h, b[h]
 
-    def observe(self, ev: Evidence) -> None:
-        """Add a reading. An agent that reads the same message again adds nothing."""
-        if all(e.key != ev.key for e in self.evidence):
-            self.evidence.append(ev)
+    def observe(self, ev: Evidence, fade: float | None = None) -> None:
+        """Add a reading. An agent that reads the same message again adds nothing.
+
+        What someone feels can change from one message to the next, so a new message
+        weakens the earlier ones: each keeps `fade` of its weight, from 0 (only the
+        last message counts) to 1 (all count the same). By default 0.3 for "emotion"
+        and 1 for anything else: what someone needs does not fade as they talk.
+        Add messages in the order they were written.
+        """
+        fade = DEFAULT_FADE.get(self.topic, 1.0) if fade is None else fade
+        if not 0 <= fade <= 1:
+            raise ValueError("fade goes from 0 to 1")
+        if any(e.key == ev.key for e in self.evidence):
+            return
+        if fade < 1 and all(e.id != ev.id for e in self.evidence):
+            self.evidence = [replace(e, likelihood={h: v**fade for h, v in e.likelihood.items()}) for e in self.evidence]
+        self.evidence.append(ev)
 
     def correct(self, value: str, by: str) -> None:
         """The person says what is true, and agent `by` heard it. Any word they choose is valid."""

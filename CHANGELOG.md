@@ -1,6 +1,13 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.4.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.5.0, which reads and writes cards 0.2.
+
+## 0.5.0
+
+- **Feelings fade.** Up to 0.4, a card added up everything a person had said in the last hour. In conversations where feelings change, that was worse than looking only at the last message: 50% right against 59%, and 7% false certainty. Now each new message in an `emotion` claim weakens the earlier ones. Needs still add up. The format of the card does not change.
+- `experiments/changing_feelings.py`: how we found it, and the same test on other dialogues.
+- `experiments/usual_self.py`: learning how each person usually feels did not help, so it is not in the library.
+- `experiments/without_asking.py`: how far an agent gets without asking.
 
 ## 0.4.0
 

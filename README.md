@@ -2,7 +2,7 @@
 
 **A shared, cautious way for AI agents to say what they think they know about a person.**
 
-[Español](README.es.md) · [Other languages](docs/languages) · [Specification](SPEC.md) · Status: 0.4, experimental
+[Español](README.es.md) · [Other languages](docs/languages) · [Specification](SPEC.md) · Status: 0.5, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
 
@@ -96,6 +96,19 @@ What we take from this:
 - **With a language model and three messages per person, plain averaging was just as good.** The six agents shared one model, so they shared its mistakes.
 - With longer conversations Hunchcard moved ahead: with about 7 messages and mistakes that cost three times a success, it scored 0.94 against 0.87 for the geometric mean. Those conversations were made by joining messages from different people who felt the same, so this needs a real test.
 - When messages say little, always asking is almost as good as anything else.
+
+**Feelings that change as people talk.** One agent reads a conversation line by line. We chose the setting with one part of [MELD](https://github.com/declare-lab/MELD) (a TV series), measured it once with another part, and repeated it unchanged with DailyDialog (written dialogues, as published in [RECCON](https://github.com/declare-lab/RECCON)).
+
+| Right / false certainty | MELD, 1,864 lines | DailyDialog, 1,955 lines |
+|---|---|---|
+| Only the last message | 58.7% / 0.1% | 62.6% / 0.1% |
+| Add everything up (Hunchcard until 0.4) | 50.3% / 7.3% | 57.7% / 7.8% |
+| **Earlier messages fade (Hunchcard 0.5)** | **59.2% / 0.3%** | **63.9% / 0.2%** |
+
+- **Our own card was getting this wrong.** Adding everything up suits a need, which stays the same, and not a feeling. With customer needs it is the other way round: 94% right adding everything, 36% when it fades. So only `emotion` fades.
+- The gain over looking only at the last message is small. What matters is not adding up.
+- **Learning how each person usually feels did not help.** We tried it with six people and up to 1,000 lines each. With few lines it made things worse, probably because a handful of lines shows a mood and not a habit (`experiments/usual_self.py`). It is not in the library.
+- These dialogues were written or acted, and the readers are simple classifiers. On 16 acted dialogues from IEMOCAP the reader was right only 22% of the time, too little to conclude much, but adding everything up reached 39% false certainty against 2% with fading (`experiments/changing_feelings.py`).
 
 What is missing: conversations as they happen, several different language models, and people judging the result. The language model was Claude Opus 5.6, rating shuffled sentences without seeing the answers. Its ratings are in `experiments/llm_readings.json`; it may have seen these public texts before. Texts come from [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) and [BRIGHTER](https://brighter-dataset.github.io) and are not included. Everything can be repeated from `experiments/`, where the full results are too.
 

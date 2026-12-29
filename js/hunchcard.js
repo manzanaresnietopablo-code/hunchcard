@@ -56,6 +56,15 @@ export function belief(claim, by = trust()) {
 
 const strength = e => { const v = Object.values(e.likelihood); return Math.log(Math.max(...v) / Math.min(...v)); };
 
+/** Add a reading. A new message weakens the earlier ones by `fade`: 0.3 for "emotion", 1 (no change) for anything else. */
+export function observe(claim, ev, { fade = claim.topic === 'emotion' ? 0.3 : 1 } = {}) {
+  if (!(fade >= 0 && fade <= 1)) throw new RangeError('fade goes from 0 to 1');
+  if (claim.evidence.some(e => e.id === ev.id && e.by === ev.by)) return;
+  if (claim.evidence.every(e => e.id !== ev.id))
+    claim.evidence = claim.evidence.map(e => ({ ...e, likelihood: Object.fromEntries(Object.entries(e.likelihood).map(([h, v]) => [h, v ** fade])) }));
+  claim.evidence.push(ev);
+}
+
 /** Join two claims. Each agent's reading of a message is kept once. */
 export function merge(a, b) {
   const names = Object.keys(a.prior);

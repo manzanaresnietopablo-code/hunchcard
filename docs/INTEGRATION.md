@@ -19,6 +19,8 @@ card.claim("need").observe(evidence)
 
 `my_model` is a function that takes a prompt and returns text. Always pass `ref`, the id of the message, so that two agents that read it count once.
 
+Add messages in the order they were written. If the claim is about `emotion`, each new message weakens the earlier ones, because feelings change as people talk. For another topic that can change that fast, use `observe(evidence, fade=0.3)`. Do not do it with needs: in our test it broke them.
+
 ## 3. Say who you trust
 
 ```python
