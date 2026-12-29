@@ -53,4 +53,5 @@ Un cambio que rompa la compatibilidad lleva una URI nueva.
 - Las pruebas son tan buenas como el modelo que las valora.
 - Se supone que mensajes distintos son independientes, aunque los de una misma persona no suelen serlo. Con unas tres frases por persona no causó problemas en nuestra prueba, pero una conversación larga podría parecer más concluyente de lo que es.
 - Una IA puede mentir o inventar pruebas. La regla 5 limita a las desconocidas, pero no a una mentirosa entre las conocidas ni a una con muchos nombres. La versión 0.2 no incluye firmas, así que `by` es tan fiable como el canal.
+- Lo que dijo la persona sigue ganando aunque después cambie de tema. Cuando un asunto quede resuelto, empieza una suposición nueva.
 - El permiso se declara, no se demuestra.

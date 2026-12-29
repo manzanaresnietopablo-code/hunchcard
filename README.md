@@ -51,7 +51,7 @@ claim.correct("worried about a deadline", by="agent-a")
 card.best("emotion")                       # ("worried about a deadline", 1.0)
 ```
 
-The library has no dependencies. There are four more ways in:
+The library has no dependencies. There is a [demo](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/demo) where you write as a customer and watch two agents believe, act and ask. And four more ways in:
 
 - **Any language model:** `read_message` turns a message, in any language, into evidence with the model you give it.
 - **MCP:** run `pip install ".[mcp]"` and add the command `hunchcard-mcp` to your assistant. This part needs Python 3.11; the rest works from 3.10.
@@ -119,6 +119,7 @@ In a single clean handoff like this one, passing on well-measured probabilities 
 - **It still takes two or three messages to follow the change.** In the first message after it, it is right only 23% to 31% of the time, like before. What improves is what comes next, and how sure it is.
 - Our first idea worked in SGD and failed in ABCD, where it lost 14 points, so we discarded it. The one that stayed was chosen with separate data and then frozen. MultiWOZ and Taskmaster-2 were only used to check it.
 - Language models [have this problem too](https://arxiv.org/abs/2609.32520).
+- **Several needs at once are not solved.** A card holds one need per claim. We tried a yes-or-no claim for each need, and it did not beat a simple rule: write down every need that some message supports with more than 60%. That rule scored 0.88 (F1) in SGD and 0.95 in MultiWOZ, but it invents 10 to 26 needs for every 100 customers (`experiments/several_needs.py`).
 
 **A limit for mistakes.** `Trust.limit_mistakes` takes past conversations and the share of mistakes you accept, and answers how sure to be (`experiments/error_limit.py`).
 
@@ -159,7 +160,7 @@ What we take from this:
 - **Learning how each person usually feels did not help.** We tried it with six people and up to 1,000 lines each. With few lines it made things worse, probably because a handful of lines shows a mood and not a habit (`experiments/usual_self.py`). It is not in the library.
 - These dialogues were written or acted, and the readers are simple classifiers. On 16 acted dialogues from IEMOCAP the reader was right only 22% of the time, too little to conclude much, but adding everything up reached 39% false certainty against 2% with fading (`experiments/changing_feelings.py`).
 
-What is missing: conversations as they happen, several different language models, and people judging the result. The language model was Claude Opus 5.6, rating shuffled sentences without seeing the answers. Its ratings are in `experiments/llm_readings.json`; it may have seen these public texts before. Texts come from [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) and [BRIGHTER](https://brighter-dataset.github.io) and are not included. Everything can be repeated from `experiments/`, where the full results are too.
+What is missing: a comparison with handing over a summary written by a language model, which is what most teams do; conversations as they happen, several different language models, and people judging the result. The language model was Claude Opus 5.6, rating shuffled sentences without seeing the answers. Its ratings are in `experiments/llm_readings.json`; it may have seen these public texts before. Texts come from [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) and [BRIGHTER](https://brighter-dataset.github.io) and are not included. Everything can be repeated from `experiments/`, where the full results are too.
 
 ## What it does not protect you from
 
@@ -178,6 +179,8 @@ That makes the format work everywhere. It does not make the guesses equally good
 - [Epistemic Sybil Resistance](https://arxiv.org/abs/2609.01873) and [Copies or Sources?](https://arxiv.org/abs/2610.06192) study the same problem in language models: many reports are not many proofs. The idea is older than both, and robotics and sensor networks call it double counting. Hunchcard does not claim the idea. It is a small open format that applies it to what agents believe about people.
 - [A2A-Psychology](https://github.com/safety-quotient-lab/a2a-psychology), [Emotion Engine](https://github.com/pioneerjeff-labs/emotion-engine), [affectus](https://github.com/n-yokomachi/affectus) and [agent-emotion-core](https://github.com/AieatAssam/agent-emotion-core) describe the state of the **agent**. Hunchcard describes what agents believe about the **person**, so they can be used together.
 - [Human Context Protocol](https://icml.cc/virtual/2026/poster/67175) proposes a store of preferences that the person owns. It covers what people choose to share about themselves; Hunchcard covers what agents guess.
+- [agent-handoff](https://github.com/dabit3/agent-handoff), [chain-thread](https://github.com/eugene001dayne/chain-thread) and [handoff-provenance](https://github.com/MarnieJ75/handoff-provenance) pack and check what one agent hands to another. Hunchcard covers one part of that: how sure to be about the person. It can travel inside them.
+- [What Survives Preregistered Testing in Multi-Agent Handoffs?](https://arxiv.org/abs/2612.04274) is worth reading before splitting work between agents. In over 8,000 workflows, one agent with the whole request was the cheapest design for every model, and no form of handoff won consistently.
 - [EmotionML](https://www.w3.org/TR/emotionml/) is the W3C format for annotating emotions.
 
 ## Do not use it to

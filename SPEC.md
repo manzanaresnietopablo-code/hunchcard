@@ -53,4 +53,5 @@ A change that breaks compatibility gets a new URI.
 - Evidence is only as good as the model that rates it.
 - Different messages are treated as independent, although a person's messages usually are not. With about three sentences per person this did no harm in our test, but long conversations could look more conclusive than they are.
 - An agent can lie or invent evidence. Rule 5 limits strangers, but not a liar among known agents or one with many names. Version 0.2 has no signatures, so `by` is only as reliable as the channel.
+- What the person said keeps winning, even if they later change the subject. When a matter is settled, start a new claim.
 - Consent is declared, not proven.

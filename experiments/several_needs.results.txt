@@ -1,0 +1,29 @@
+chosen with SGD dev: {'one need, wide': (0.1,), 'message by message': (0.6,), 'yes or no': (0.4, 0.3, 0.2)}
+
+SGD: 3265 conversations, 1.9 needs each
+                           F1  all exact  invented per 100  missed per 100   F1, yes or no is better by
+one need                0.714      34.6%               4.6            90.5   +0.181 ±0.009
+one need, wide          0.761      37.1%              24.9            64.4   +0.134 ±0.008
+message by message      0.878      66.6%              26.2            17.7   +0.017 ±0.007
+yes or no               0.895      67.0%              25.7            15.1   +0.000 ±0.000
+
+MultiWOZ: 995 conversations, 1.9 needs each
+                           F1  all exact  invented per 100  missed per 100   F1, yes or no is better by
+one need                0.712      22.4%               0.2            95.1   +0.227 ±0.011
+one need, wide          0.817      44.8%               6.2            57.1   +0.121 ±0.012
+message by message      0.951      82.2%              10.6             9.0   -0.012 ±0.009
+yes or no               0.939      78.9%               2.7            20.8   +0.000 ±0.000
+
+ABCD, one need: 1001 conversations, 1.0 needs each
+                           F1  all exact  invented per 100  missed per 100   F1, yes or no is better by
+one need                0.938      93.8%               6.2             6.2   -0.030 ±0.013
+one need, wide          0.872      69.2%              40.4             1.8   +0.036 ±0.012
+message by message      0.912      84.9%              16.1             5.4   -0.004 ±0.011
+yes or no               0.908      78.5%              23.6             2.6   +0.000 ±0.000
+
+Taskmaster-2, one need: 2000 conversations, 1.0 needs each
+                           F1  all exact  invented per 100  missed per 100   F1, yes or no is better by
+one need                0.984      98.4%               1.6             1.6   -0.009 ±0.005
+one need, wide          0.949      86.3%              16.6             0.1   +0.026 ±0.005
+message by message      0.952      88.2%              12.3             1.2   +0.023 ±0.006
+yes or no               0.975      93.5%               6.7             0.5   +0.000 ±0.000

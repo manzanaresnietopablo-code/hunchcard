@@ -2,6 +2,14 @@
 
 The format of the card and the library have separate versions. This is library 0.6.0, which reads and writes cards 0.2.
 
+## Not released yet
+
+Nothing changes in the library.
+
+- A new demo in `demo/`: write as a customer and watch two agents believe, act and ask. It replaces the first sketch.
+- `experiments/several_needs.py`: a claim per need did not beat a simple rule, so it is not in the library.
+- The limits of the format now say what happens when someone changes the subject after a statement.
+
 ## 0.6.0
 
 - **Customers change the subject, and a card now notices.** Up to 0.5.2, needs were simply added up. In conversations where the customer moves on to something else, the card stayed on the old need, and was sure of it: 18% to 26% false certainty. Now earlier messages can only make anyone as sure as is reasonable if there is a 3% chance of a change between messages. It is right 8 to 9 points more often there, and loses about half a point when the need stays the same.

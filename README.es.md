@@ -53,7 +53,7 @@ claim.correct("worried about a deadline", by="agent-a")
 card.best("emotion")                       # ("worried about a deadline", 1.0)
 ```
 
-La librería no depende de ninguna otra. Hay cuatro formas más de usarlo:
+La librería no depende de ninguna otra. Hay una [demostración](demo) en la que escribes como un cliente y ves lo que creen, hacen y preguntan dos IAs. Y cuatro formas más de usarlo:
 
 - **Cualquier modelo de lenguaje:** `read_message` convierte un mensaje, en cualquier idioma, en pruebas con el modelo que tú le des.
 - **MCP:** ejecuta `pip install ".[mcp]"` y añade el comando `hunchcard-mcp` a tu asistente. Esta parte necesita Python 3.11; el resto funciona desde el 3.10.
@@ -121,6 +121,7 @@ En un solo relevo limpio como este, pasar unas probabilidades bien medidas darí
 - **Todavía tarda dos o tres mensajes en seguir el cambio.** En el primer mensaje tras él solo acierta entre el 23 % y el 31 %, igual que antes. Lo que mejora es lo que viene después y lo segura que está.
 - Nuestra primera idea funcionó en SGD y falló en ABCD, donde perdía 14 puntos, así que la descartamos. La que se quedó se eligió con otros datos y después no se tocó. MultiWOZ y Taskmaster-2 solo se usaron para comprobarla.
 - A los modelos de lenguaje [también les pasa](https://arxiv.org/abs/2609.32520).
+- **Varias necesidades a la vez no está resuelto.** Cada suposición lleva una sola. Probamos una pregunta de sí o no por necesidad y no superó a una regla sencilla: apuntar toda necesidad que algún mensaje apoye con más de un 60 %. Esa regla logró 0,88 (F1) en SGD y 0,95 en MultiWOZ, pero inventa de 10 a 26 necesidades por cada 100 clientes (`experiments/several_needs.py`).
 
 **Un límite para los errores.** `Trust.limit_mistakes` recibe conversaciones pasadas y los errores que aceptas, y responde cuánta seguridad hay que exigir (`experiments/error_limit.py`).
 
@@ -161,7 +162,7 @@ Lo que sacamos de aquí:
 - **Aprender cómo suele sentirse cada persona no ayudó.** Lo probamos con seis personas y hasta 1.000 frases de cada una. Con pocas frases fue peor, seguramente porque un puñado de frases muestra un momento y no una costumbre (`experiments/usual_self.py`). No está en la librería.
 - Son diálogos escritos o actuados, y los lectores son clasificadores sencillos. En 16 diálogos actuados de IEMOCAP el lector solo acertó el 22 %, muy poco para sacar grandes conclusiones, pero sumarlo todo llegó a un 39 % de falsa seguridad, frente al 2 % si lo anterior pierde peso (`experiments/changing_feelings.py`).
 
-Lo que falta: conversaciones en directo, varios modelos de lenguaje distintos y personas que juzguen el resultado. El modelo de lenguaje fue Claude Opus 5.6, que valoró frases mezcladas sin ver las respuestas. Sus valoraciones están en `experiments/llm_readings.json`; puede que ya conociera estos textos públicos. Los textos son de [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) y [BRIGHTER](https://brighter-dataset.github.io) y no se incluyen. Todo se puede repetir desde `experiments/`, donde también están los resultados completos.
+Lo que falta: compararlo con pasar un resumen escrito por un modelo de lenguaje, que es lo que hace la mayoría; conversaciones en directo, varios modelos de lenguaje distintos y personas que juzguen el resultado. El modelo de lenguaje fue Claude Opus 5.6, que valoró frases mezcladas sin ver las respuestas. Sus valoraciones están en `experiments/llm_readings.json`; puede que ya conociera estos textos públicos. Los textos son de [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) y [BRIGHTER](https://brighter-dataset.github.io) y no se incluyen. Todo se puede repetir desde `experiments/`, donde también están los resultados completos.
 
 ## De qué no te protege
 
@@ -180,6 +181,8 @@ Así el formato funciona en todas partes, pero las suposiciones no son igual de 
 - [Epistemic Sybil Resistance](https://arxiv.org/abs/2609.01873) y [Copies or Sources?](https://arxiv.org/abs/2610.06192) estudian el mismo problema en modelos de lenguaje: muchos informes no son muchas pruebas. La idea es anterior a los dos, y en robótica y redes de sensores la llaman doble conteo. Hunchcard no reclama la idea. Es un formato abierto y pequeño que la aplica a lo que las IAs creen sobre las personas.
 - [A2A-Psychology](https://github.com/safety-quotient-lab/a2a-psychology), [Emotion Engine](https://github.com/pioneerjeff-labs/emotion-engine), [affectus](https://github.com/n-yokomachi/affectus) y [agent-emotion-core](https://github.com/AieatAssam/agent-emotion-core) describen el estado de la **IA**. Hunchcard describe lo que las IAs creen sobre la **persona**, así que se pueden usar juntos.
 - [Human Context Protocol](https://icml.cc/virtual/2026/poster/67175) propone un almacén de preferencias que pertenece a la persona. Trata lo que cada uno decide contar de sí mismo; Hunchcard trata lo que las IAs suponen.
+- [agent-handoff](https://github.com/dabit3/agent-handoff), [chain-thread](https://github.com/eugene001dayne/chain-thread) y [handoff-provenance](https://github.com/MarnieJ75/handoff-provenance) empaquetan y comprueban lo que una IA pasa a otra. Hunchcard cubre una parte de eso: cuánta seguridad hay sobre la persona. Puede viajar dentro de ellos.
+- [What Survives Preregistered Testing in Multi-Agent Handoffs?](https://arxiv.org/abs/2612.04274) merece una lectura antes de repartir trabajo entre IAs. En más de 8.000 flujos de trabajo, una sola IA con todo el encargo fue el diseño más barato con todos los modelos, y ninguna forma de relevo ganó de manera constante.
 - [EmotionML](https://www.w3.org/TR/emotionml/) es el formato del W3C para anotar emociones.
 
 ## No lo uses para
