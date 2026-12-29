@@ -4,18 +4,30 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hunchcard"
-version = "0.5.0"
+version = "0.5.1"
 description = "A shared, cautious way for AI agents to say what they think they know about a person."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Hunchcard contributors" }]
-keywords = ["ai-agents", "a2a", "uncertainty", "bayesian", "affective-computing"]
+keywords = ["ai-agents", "multi-agent", "llm", "a2a", "mcp", "handoff", "customer-service", "uncertainty", "bayesian"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/manzanaresnietopablo-code/hunchcard"
+Changelog = "https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/CHANGELOG.md"
+Issues = "https://github.com/manzanaresnietopablo-code/hunchcard/issues"
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.4"]
-dev = ["pytest", "jsonschema", "numpy", "mcp>=2.4; python_version >= '3.11'"]
+dev = ["pytest", "jsonschema", "numpy", "scikit-learn", "mcp>=2.4; python_version >= '3.11'"]
 
 [project.scripts]
 hunchcard = "hunchcard.cli:main"
@@ -23,6 +35,9 @@ hunchcard-mcp = "hunchcard.mcp_server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hunchcard"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/tools", "/schema", "/README.md", "/CHANGELOG.md", "/SPEC.md", "/LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

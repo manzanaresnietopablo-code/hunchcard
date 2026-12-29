@@ -1,0 +1,13 @@
+3000 conversations. 3000 can be used: at least two messages, and a need seen 10 times or more.
+
+An agent acts alone when it is at least 92% sure. Otherwise it asks.
+
+                                        without asking   (95% range)   wrong, of those   (95% range)
+Second agent, told nothing                         12%       11%-13%              4.5%         3%-7%
+Second agent, with a Hunchcard                     70%       68%-72%              2.4%         2%-3%
+Second agent, told a guess as a fact              100%     100%-100%              8.7%        8%-10%
+One agent that reads everything                    82%       80%-83%              1.1%         1%-2%
+
+With the card, 58 more of every 100 customers are handled without asking them again than if the second agent is told nothing (95% margin: 2).
+If one agent can read everything, do that: it is simpler and usually better.
+Hardest needs to guess: manage_account (78% right), purchase_dispute (86% right), storewide_query (89% right)

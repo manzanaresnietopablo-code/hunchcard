@@ -54,7 +54,29 @@ La librería no depende de ninguna otra. Hay cuatro formas más de usarlo:
 - **LangGraph y otros:** mira la [guía de integración](docs/INTEGRATION.md), en inglés.
 - **Otras IAs:** `hunchcard.a2a` transporta las fichas por el [protocolo Agent2Agent](https://a2a-protocol.org), y [js/hunchcard.js](js/hunchcard.js) tiene las reglas básicas en JavaScript.
 
+## ¿Te serviría a ti?
+
+Pruébalo con tus propias conversaciones, en tu ordenador. No se envía nada a ningún sitio.
+
+```bash
+pip install scikit-learn
+python tools/try_your_data.py conversaciones.csv
+```
+
+Necesita un archivo CSV con tres columnas (`conversation`, `text`, `need`) y te dice cuántos clientes no tendrían que explicarse otra vez, cuántos errores habría y si la mejora es clara. Con unas 300 conversaciones hay una primera respuesta. Si no te ayuda, te lo dice, y [también nos interesa saberlo](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md).
+
 ## ¿Sirve de algo?
+
+**Un relevo.** Una IA lee la primera mitad de los mensajes de un cliente y otra lee la segunda. 3.000 conversaciones de [ABCD](https://github.com/asappresearch/abcd), siempre probadas con las que el lector no había visto (`experiments/handoff.py`).
+
+| Lo que recibe la segunda IA | Resueltos sin volver a preguntar | Mal, de esos |
+|---|---|---|
+| Nada | 12 % | 4,5 % |
+| La suposición de la primera, como un hecho | 100 % | 8,7 % |
+| **Una Hunchcard** | **70 %** | **2,4 %** |
+| Todo lo que escribió el cliente | 82 % | 1,1 % |
+
+En un solo relevo limpio como este, pasar unas probabilidades bien medidas daría lo mismo que una ficha. La ficha marca la diferencia cuando varias IAs repiten lo que han oído, como en la prueba siguiente.
 
 **Atención al cliente.** 1.001 conversaciones entre dos personas, una de ellas en el papel de cliente con uno de diez problemas ([ABCD](https://github.com/asappresearch/abcd)). Las IAs solo actúan por su cuenta si están seguras al 93 % o más; si no, preguntan. Cada celda indica cuántos clientes se resolvieron sin preguntar y cuántos de esos estaban mal. Las reglas de Hunchcard se fijaron antes de esta prueba.
 

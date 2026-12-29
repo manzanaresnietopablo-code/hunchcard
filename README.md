@@ -2,7 +2,7 @@
 
 **A shared, cautious way for AI agents to say what they think they know about a person.**
 
-[Español](README.es.md) · [Other languages](docs/languages) · [Specification](SPEC.md) · Status: 0.5, experimental
+[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.5, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
 
@@ -49,10 +49,32 @@ The library has no dependencies. There are four more ways in:
 
 - **Any language model:** `read_message` turns a message, in any language, into evidence with the model you give it.
 - **MCP:** run `pip install ".[mcp]"` and add the command `hunchcard-mcp` to your assistant. This part needs Python 3.11; the rest works from 3.10.
-- **LangGraph and others:** see the [integration guide](docs/INTEGRATION.md).
-- **Other agents:** `hunchcard.a2a` carries cards over the [Agent2Agent protocol](https://a2a-protocol.org), and [js/hunchcard.js](js/hunchcard.js) has the core rules in JavaScript.
+- **LangGraph and others:** see the [integration guide](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/INTEGRATION.md).
+- **Other agents:** `hunchcard.a2a` carries cards over the [Agent2Agent protocol](https://a2a-protocol.org), and [js/hunchcard.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/hunchcard.js) has the core rules in JavaScript.
+
+## Would it help you?
+
+Try it with your own conversations, on your own computer. Nothing is sent anywhere.
+
+```bash
+pip install scikit-learn
+python tools/try_your_data.py conversations.csv
+```
+
+It needs a CSV file with three columns (`conversation`, `text`, `need`) and tells you how many customers would not have to explain themselves again, how many mistakes there would be, and whether the gain is clear. About 300 conversations give a first answer. If it does not help you, it says so, and we would like to [hear about that too](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md).
 
 ## Does it help?
+
+**One handoff.** One agent reads the first half of a customer's messages and another reads the second half. 3,000 conversations from [ABCD](https://github.com/asappresearch/abcd), always tested on ones the reader had not seen (`experiments/handoff.py`).
+
+| What the second agent gets | Handled without asking again | Wrong, of those |
+|---|---|---|
+| Nothing | 12% | 4.5% |
+| The first agent's guess, as a fact | 100% | 8.7% |
+| **A Hunchcard** | **70%** | **2.4%** |
+| Everything the customer wrote | 82% | 1.1% |
+
+In a single clean handoff like this one, passing on well-measured probabilities would do the same as a card. The card makes the difference when several agents repeat what they heard, as in the next test.
 
 **Customer service.** 1,001 conversations between two people, one of them playing a customer with one of ten problems ([ABCD](https://github.com/asappresearch/abcd)). Agents act alone only if they are at least 93% sure, and otherwise they ask. Each cell shows how many customers were handled without asking, and how many of those were wrong. The rules of Hunchcard were fixed before this test.
 
@@ -141,4 +163,4 @@ The library cannot check that consent is real. Whoever uses it is responsible fo
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [Apache 2.0](LICENSE). It was written with the help of Claude, an AI by Anthropic.
+See [CONTRIBUTING.md](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/CONTRIBUTING.md). Licensed under [Apache 2.0](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/LICENSE). It was written with the help of Claude, an AI by Anthropic.

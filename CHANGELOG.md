@@ -1,6 +1,12 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.5.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.5.1, which reads and writes cards 0.2.
+
+## 0.5.1
+
+- `tools/try_your_data.py` tells you, with your own conversations and on your own computer, whether Hunchcard would help.
+- `experiments/handoff.py`: one handoff between two agents, on 3,000 conversations.
+- The library installs on Python 3.10 with its test tools. The MCP server needs 3.11.
 
 ## 0.5.0
 

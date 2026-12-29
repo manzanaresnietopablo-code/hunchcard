@@ -1,0 +1,37 @@
+# Publishes to PyPI when a version tag such as v0.5.1 is pushed. It needs no password:
+# PyPI trusts this workflow (https://docs.pypi.org/trusted-publishers/).
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install build twine -e ".[dev]"
+      - name: The tag and the version must match
+        run: test "v$(python -c 'import hunchcard; print(hunchcard.__version__)')" = "$GITHUB_REF_NAME"
+      - run: pytest -q
+      - run: python -m build && twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
