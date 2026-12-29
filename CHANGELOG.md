@@ -6,7 +6,7 @@ The format of the card and the library have separate versions. This is library 0
 
 Nothing changes in the library.
 
-- A new demo in `demo/`: write as a customer and watch two agents believe, act and ask. It replaces the first sketch.
+- A new demo in `demo/`: write as a customer and watch two agents believe, act and ask. It underlines the words that gave the clue, and shows how the person seems to feel. It replaces the first sketch.
 - `experiments/several_needs.py`: a claim per need did not beat a simple rule, so it is not in the library.
 - The limits of the format now say what happens when someone changes the subject after a statement.
 

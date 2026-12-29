@@ -2,6 +2,8 @@
 
 **Una forma común y prudente de que las IAs se digan lo que creen saber de una persona.**
 
+**[Prueba la demostración](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: escribe como un cliente y mira lo que creen, hacen y preguntan dos IAs.
+
 [English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.6, experimental
 
 *Hunch* significa «corazonada» en inglés: una suposición a partir de pequeñas señales.
@@ -53,7 +55,7 @@ claim.correct("worried about a deadline", by="agent-a")
 card.best("emotion")                       # ("worried about a deadline", 1.0)
 ```
 
-La librería no depende de ninguna otra. Hay una [demostración](demo) en la que escribes como un cliente y ves lo que creen, hacen y preguntan dos IAs. Y cuatro formas más de usarlo:
+La librería no depende de ninguna otra. Hay cuatro formas más de usarlo:
 
 - **Cualquier modelo de lenguaje:** `read_message` convierte un mensaje, en cualquier idioma, en pruebas con el modelo que tú le des.
 - **MCP:** ejecuta `pip install ".[mcp]"` y añade el comando `hunchcard-mcp` a tu asistente. Esta parte necesita Python 3.11; el resto funciona desde el 3.10.

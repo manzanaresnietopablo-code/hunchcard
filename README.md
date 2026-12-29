@@ -2,6 +2,8 @@
 
 **A shared, cautious way for AI agents to say what they think they know about a person.**
 
+**[Try the demo](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: write as a customer and watch two agents believe, act and ask.
+
 [Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.6, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
@@ -51,7 +53,7 @@ claim.correct("worried about a deadline", by="agent-a")
 card.best("emotion")                       # ("worried about a deadline", 1.0)
 ```
 
-The library has no dependencies. There is a [demo](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/demo) where you write as a customer and watch two agents believe, act and ask. And four more ways in:
+The library has no dependencies. There are four more ways in:
 
 - **Any language model:** `read_message` turns a message, in any language, into evidence with the model you give it.
 - **MCP:** run `pip install ".[mcp]"` and add the command `hunchcard-mcp` to your assistant. This part needs Python 3.11; the rest works from 3.10.
