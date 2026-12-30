@@ -18,15 +18,16 @@ def rate(*ks, no=0.05):
 
 
 def test_same_steps_as_javascript_and_state_can_travel():
-    shared = Experience("a")
+    shared, other = Experience("a"), Experience("x")
     for v in VECTORS["talks"]:
         e = shared if v["shared"] else None
-        t = Talk(v["needs"], at_least=v["bar"], usual=v["usual"], experience=e, to_person=v["to_person"], urgent=v["urgent"])
+        t = Talk(v["needs"], at_least=v["bar"], usual=v["usual"], experience=e, to_person=v["to_person"], urgent=v["urgent"], experts={"expert": other})
         for turn in v["turns"]:
-            assert step_dict(t.hear(Reading(**turn["reading"]))) == turn["step"]
+            assert t.doubts(Reading(**turn["reading"])) == turn["doubt"]
+            assert step_dict(t.hear(Reading(**turn["reading"]), turn["by"])) == turn["step"]
             assert t.done == turn["done"]
             assert t.rank()[0][1] == pytest.approx(turn["rank"][1])
-            t = Talk.from_dict(json.loads(json.dumps(t.to_dict())), experience=e)
+            t = Talk.from_dict(json.loads(json.dumps(t.to_dict())), experience=e, experts={"expert": other})
         Card.from_json(t.card("p1").to_json())
     for p in VECTORS["prompt"]:
         assert turn_prompt(p["message"], p["needs"], p["last"], p["before"]) == p["result"]
@@ -290,3 +291,32 @@ def test_serve_command(tmp_path, capsys):
     bad.write_text('{"only": "one"}')
     assert main(["serve", "--needs", str(bad), "--url", "http://localhost:1/v1", "--model", "m"]) == 1
     assert main(["serve", "--needs", "shop", "--url", "http://localhost:1/v1", "--model", "m", "--host", "0.0.0.0", "--port", "0"]) == 1
+
+
+def test_the_dear_model_only_reads_when_the_cheap_one_is_not_enough():
+    asked = []
+    dear = lambda p: asked.append(p) or json.dumps({"parts": [rate("refund", no=.02)], "clear": ["refund"]})
+    cheap = lambda like, clear=(): lambda p: json.dumps({"parts": [like], "clear": list(clear)})
+    e = Experience("cheap")
+    sure = Listener(NEEDS, cheap(rate("invoice", no=.02), ["invoice"]), expert=dear, experience=e)
+    assert sure.hear("x").act == ["invoice"] and not asked
+    lost = Listener(NEEDS, cheap(rate("invoice", "refund", no=.6)), expert=dear, experience=e, expert_experience=Experience("dear"))
+    assert lost.hear("x").act == ["refund"] and lost.consulted == len(asked) == 1
+    assert lost.talk.closed[0].stated_by == "expert" and len(e) == 0
+    lost.hear("thanks")
+    assert len(e) == 0 and len(lost.talk.experts["expert"]) == 1  # what is learned goes to whoever read the message
+    with pytest.raises(CardError):
+        Talk(NEEDS).hear(Reading(), "someone")
+
+
+def test_a_doubtful_sign_of_danger_is_asked_about_at_once():
+    p = pack("talk")
+    like = lambda **k: {n: k.get(n, .02) for n in p["needs"]}
+    listener = Listener(**p, llm=lambda _: json.dumps({"parts": [like(listen=1, danger=.3)], "clear": ["listen"]}))
+    step = listener.hear("some days I do not see the point")
+    assert step.alarm and step.ask == ["danger"] and "Do not wait" in listener.guide(step)
+    talk = listener.talk
+    assert not talk.hear(Reading([like(listen=1, danger=.3)], no=["danger"])).ask  # they said no, and it is not asked again for the same
+    step = talk.hear(Reading([like(danger=1, listen=.5)]))  # but a clear sign counts, whatever they said before
+    assert step.act == ["danger"] and step.say == "person" and "what makes it hard" in listener.guide(step)
+    assert "No solutions yet" in listener.guide(Talk(p["needs"]).hear(Reading([like(listen=1)], clear=["listen"])))

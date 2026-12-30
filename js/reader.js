@@ -37,13 +37,16 @@ export function turnReading(reply, needs) {
 }
 
 export class Listener {
-  /** llm: async (prompt) => text or JSON. options go to Talk. */
-  constructor(needs, llm, options) { Object.assign(this, { needs, llm, talk: new Talk(Object.keys(needs), options), before: [] }); }
+  /** llm: async (prompt) => text or JSON. expert: a better and dearer one, which only reads when with the first it would have to ask, or would be lost. The rest goes to Talk. */
+  constructor(needs, llm, { expert, expertExperience = null, ...options } = {}) { Object.assign(this, { needs, llm, expert, consulted: 0, before: [], talk: new Talk(Object.keys(needs), { ...(expert && { experts: { expert: expertExperience } }), ...options }) }); }
   async hear(message) {
-    const prompt = turnPrompt(message, this.needs, this.talk.last, this.before.slice(-3));
-    let reading;
-    try { reading = turnReading(await this.llm(prompt), this.needs); } catch { reading = turnReading(await this.llm(prompt), this.needs); } // models slip now and then: one more chance
+    let reading = await this.read(message, this.llm), by = null;
+    if (this.expert && this.talk.doubts(reading)) { reading = await this.read(message, this.expert); by = 'expert'; this.consulted++; }
     this.before.push(message);
-    return this.talk.hear(reading);
+    return this.talk.hear(reading, by);
+  }
+  async read(message, llm) {
+    const prompt = turnPrompt(message, this.needs, this.talk.last, this.before.slice(-3));
+    try { return turnReading(await llm(prompt), this.needs); } catch { return turnReading(await llm(prompt), this.needs); } // models slip now and then: one more chance
   }
 }

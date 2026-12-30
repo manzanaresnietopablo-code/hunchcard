@@ -45,6 +45,8 @@ def serve(argv: list[str]) -> int:
     p.add_argument("--url", required=True, help="a service with /chat/completions, up to there: https://example.com/v1")
     p.add_argument("--model", required=True)
     p.add_argument("--key-env", default="AI_KEY", help="the environment variable with your key (AI_KEY). Never write the key in the command")
+    p.add_argument("--expert-model", help="a better and dearer model, which only reads when the first one is not enough")
+    p.add_argument("--expert-url", help="its service, if it is another one. Its key goes in EXPERT_KEY; without it, the same key is used")
     p.add_argument("--host", default="127.0.0.1", help="outside this computer it needs a token in the environment variable HUNCHCARD_TOKEN")
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--experience", type=Path, help="a file to keep what it learns from the answers. Only numbers")
@@ -53,7 +55,8 @@ def serve(argv: list[str]) -> int:
         chosen = pack(a.needs) if a.needs in packs() else json.loads(Path(a.needs).read_text(encoding="utf-8"))
         if "needs" not in chosen or not isinstance(chosen["needs"], dict):
             chosen = {"needs": chosen, "to_person": []}
-        desk = Desk(chosen["needs"], connect(a.url, a.model, os.environ.get(a.key_env)), file=a.experience, to_person=chosen.get("to_person", []), urgent=chosen.get("urgent", []))
+        desk = Desk(chosen["needs"], connect(a.url, a.model, os.environ.get(a.key_env)), file=a.experience, to_person=chosen.get("to_person", []), urgent=chosen.get("urgent", []), how=chosen.get("how"),
+                    expert=a.expert_model and connect(a.expert_url or a.url, a.expert_model, os.environ.get("EXPERT_KEY") or (None if a.expert_url else os.environ.get(a.key_env))))
         desk._find("check")  # fails now, and not with the first customer, if the needs are wrong
         desk.talks.clear()
         server = start(desk, a.host, a.port, os.environ.get("HUNCHCARD_TOKEN"))

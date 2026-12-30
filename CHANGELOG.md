@@ -1,6 +1,14 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.10.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.11.0, which reads and writes cards 0.2.
+
+## 0.11.0
+
+- **A cheap model first, and a dear one only when there is doubt:** `Listener(needs, cheap, expert=dear)`. In 70 conversations of ABCD it did as well as Claude alone with 12% to 23% of its readings. In JavaScript and in `hunchcard serve` too.
+- **The first test with a real small language model.** SmolLM2, 98 MB, reads backwards: how expected is this message, if that is what they need? With Hunchcard its wrong decisions went from about 100 per 100 customers to 5 or 6. Alone it is still not good enough.
+- **`talk` is now based on published research**, in [docs/PEOPLE.md](docs/PEOPLE.md), with what it does not do and why. A weak sign of danger is asked about at once instead of waiting. After a "no", a clear sign still counts. No psychologist has reviewed it.
+- `experiments/listen_or_advise.py`: 1,300 support conversations rated by who asked for help. "Always listen before you advise" did not hold, so it is not a rule here.
+- A pack can say `how` to attend each need, and `guide` uses it.
 
 ## 0.10.0
 

@@ -15,11 +15,11 @@ def packs() -> dict[str, str]:
 
 
 def pack(name: str) -> dict[str, Any]:
-    """The needs, and which ones always go to a person."""
+    """The needs, which ones always go to a person and, in some, `how` to attend each one, which only Listener uses."""
     every = _all()
     if name not in every:
         raise KeyError(f"there is no pack {name!r}. There are: {', '.join(every)}")
-    return {"needs": every[name]["needs"], "to_person": every[name]["to_person"], "urgent": every[name]["urgent"]}
+    return {k: v for k, v in every[name].items() if k != "about"}
 
 
 def _all() -> dict[str, Any]:

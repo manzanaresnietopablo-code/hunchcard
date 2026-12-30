@@ -34,17 +34,19 @@ test('decide', () => {
 });
 
 test('a whole conversation, the same as in Python', async () => {
-  const { Talk } = await import('./talk.js'), { Experience } = await import('./experience.js'), all = new Experience(), { turnPrompt } = await import('./reader.js');
+  const { Talk } = await import('./talk.js'), { Experience } = await import('./experience.js'), all = new Experience(), other = new Experience('x'), { turnPrompt } = await import('./reader.js');
   const v = JSON.parse(readFileSync(new URL('../tests/talk_vectors.json', import.meta.url)));
   for (const { needs, bar, usual, shared, to_person: toPerson, urgent, turns } of v.talks) {
-    const t = new Talk(needs, { atLeast: bar, usual, experience: shared ? all : null, toPerson, urgent });
-    for (const { reading, step, done, rank } of turns) {
-      const got = Object.fromEntries(Object.entries(t.hear(reading)).filter(([, x]) => x && x.length !== 0));
+    const t = new Talk(needs, { atLeast: bar, usual, experience: shared ? all : null, toPerson, urgent, experts: { expert: other } });
+    for (const { reading, by, doubt, step, done, rank } of turns) {
+      assert.equal(t.doubts(reading), doubt);
+      const got = Object.fromEntries(Object.entries(t.hear(reading, by)).filter(([, x]) => x && x.length !== 0));
       assert.deepEqual(got, step);
       assert.deepEqual(t.done, done);
       assert.equal(t.rank()[0][0], rank[0]); assert.ok(Math.abs(t.rank()[0][1] - rank[1]) < 1e-9);
     }
   }
+  assert.deepEqual(JSON.parse(JSON.stringify(other)).seen, v.expert.seen);
   const { w, ...kept } = v.experience;
   const { others, ...own } = kept, mine = JSON.parse(JSON.stringify(all));
   assert.deepEqual(mine.seen, own.seen);
@@ -54,4 +56,15 @@ test('a whole conversation, the same as in Python', async () => {
   for (const e of [all, again]) w.forEach((g, i) => g.forEach((x, j) => assert.ok(Math.abs(e.w[i][j] - x) < 1e-6)));
   assert.throws(() => new Experience({ by: 'x', seen: [[1, 0, 5, 2]] }));
   for (const p of v.prompt) assert.equal(turnPrompt(p.message, p.needs, p.last, p.before), p.result);
+});
+
+test('the dear model only reads when the cheap one is not enough', async () => {
+  const { Listener } = await import('./reader.js'), needs = { a: 'one', b: 'two', c: 'three' }, say = (parts, clear = []) => async () => ({ parts: [parts], clear });
+  let dear = 0;
+  const listen = cheap => new Listener(needs, cheap, { expert: async () => { dear++; return { parts: [{ a: 1, b: .02, c: .02 }], clear: ['a'] }; } });
+  assert.deepEqual((await listen(say({ a: .02, b: 1, c: .02 }, ['b'])).hear('x')).act, ['b']);
+  assert.equal(dear, 0);
+  const l = listen(say({ a: .9, b: 1, c: .5 }));
+  assert.deepEqual((await l.hear('x')).act, ['a']);
+  assert.deepEqual([dear, l.consulted, l.talk.closed[0].stated_by], [1, 1, 'expert']);
 });

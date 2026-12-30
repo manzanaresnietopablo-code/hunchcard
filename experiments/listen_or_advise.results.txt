@@ -1,0 +1,36 @@
+
+Looking: 650 conversations, 3852 ratings, 4.28 stars on average
+  H1a early: advice against anything else             -0.129 against -0.233: +0.104 [+0.003, +0.201]  (110 and 1053 ratings)
+  H1b later: advice against anything else             +0.116 against +0.084: +0.032 [-0.008, +0.075]  (1077 and 1612 ratings)
+  H2 advice after being heard twice, against before   +0.150 against +0.008: +0.141 [+0.082, +0.199]  (715 and 472 ratings)
+  H2b the same moment (second third)                  +0.038 against -0.014: +0.052 [-0.033, +0.134]  (302 and 260 ratings)
+  H3 early: only questions against advice             -0.274 against -0.129: -0.145 [-0.279, -0.009]  (214 and 110 ratings)
+  H4a angry or sad: advice against the rest           +0.088 against -0.039: +0.127 [+0.074, +0.180]  (734 and 1649 ratings)
+  H4b worried: advice against the rest                +0.090 against -0.041: +0.131 [+0.060, +0.206]  (418 and 921 ratings)
+    Affirmation and Reassurance     -0.180  +0.005  +0.189   beginning, middle, end
+    Information                     -0.219  -0.032  +0.152   beginning, middle, end
+    Others                          -0.285  +0.024  +0.209   beginning, middle, end
+    Providing Suggestions           -0.129  +0.014  +0.228   beginning, middle, end
+    Question                        -0.273  -0.043  +0.097   beginning, middle, end
+    Reflection of feelings          -0.140  +0.041  +0.173   beginning, middle, end
+    Restatement or Paraphrasing     -0.172  -0.028  +0.144   beginning, middle, end
+    Self-disclosure                 -0.148  +0.069  +0.180   beginning, middle, end
+
+Checking: 650 conversations, 3826 ratings, 4.32 stars on average
+  H1a early: advice against anything else             -0.271 against -0.225: -0.045 [-0.212, +0.108]  (101 and 1045 ratings)
+  H1b later: advice against anything else             +0.128 against +0.079: +0.049 [+0.009, +0.091]  (1047 and 1633 ratings)
+  H2 advice after being heard twice, against before   +0.164 against -0.021: +0.185 [+0.114, +0.256]  (710 and 438 ratings)
+  H2b the same moment (second third)                  +0.078 against +0.005: +0.072 [-0.019, +0.161]  (272 and 245 ratings)
+  H3 early: only questions against advice             -0.229 against -0.271: +0.042 [-0.129, +0.229]  (224 and 101 ratings)
+  H4a angry or sad: advice against the rest           +0.091 against -0.038: +0.129 [+0.074, +0.183]  (679 and 1647 ratings)
+  H4b worried: advice against the rest                +0.098 against -0.045: +0.143 [+0.080, +0.205]  (430 and 938 ratings)
+
+Being heard at least twice before, in the second third of the conversation (all 1,300; this was not planned)
+  advice                                              +0.057 against -0.005: +0.061 [-0.000, +0.126]  (574 and 505 ratings)
+  anything else                                       +0.044 against -0.037: +0.081 [+0.030, +0.132]  (826 and 865 ratings)
+
+Whole conversations               went well   went badly
+  answers that are advice             0.16         0.16
+  answers that show listening         0.29         0.31
+  answers that are questions          0.21         0.23
+  first advice, answer number         6.90         6.52

@@ -32,6 +32,15 @@ settings = tune(cases, usual={"refund": 30, "delivery": 70})   # cases: [(readin
 listener = Listener(NEEDS, my_model, **settings)
 ```
 
+### A cheap model first
+
+```python
+listener = Listener(NEEDS, cheap_model, expert=dear_model, experience=cheap_learned, expert_experience=dear_learned)
+listener.consulted   # how many messages the dear one has read in this conversation
+```
+
+Each model has its own `Experience`: do not mix them. The more the cheap one learns, the better it knows when it can be trusted. If your cheap reader is a classifier, or a model that gives probabilities, use `Talk` directly: `talk.doubts(reading)` says if the message deserves a better reader, and `talk.hear(better, "expert")` takes it. In `hunchcard serve`, add `--expert-model`.
+
 ### When to call a person
 
 ```python
@@ -40,7 +49,8 @@ if step.say == "person":
     hand_over(listener.note())   # "Needs: refund (they said so). They said it is not about: delivery."
 ```
 
-- `to_person`: when one of these is clear, a person takes over. `urgent`: the same as soon as a message may be about it, without asking. Expect false alarms there; that is the price of not missing one.
+- `to_person`: when one of these is clear, a person takes over. `urgent`: the same as soon as a message is probably about it, and if the sign is weak, it asks at once. Expect false alarms there; that is the price of not missing one.
+- For people talking about their lives, read [what the research says](PEOPLE.md) first.
 - It also calls a person when it is stuck, and sooner if they are fed up. A [field experiment at Taobao](https://tuck.dartmouth.edu/news/articles/even-with-humans-in-the-loop-agentic-ai-systems-struggle) found that people who took over once the customer was already frustrated could rarely fix it. We have no data of our own on this rule.
 - **It is not a safety system.** It depends on your model noticing. For health or people at risk, add your own checks, and always show how to reach a person and the emergency number.
 

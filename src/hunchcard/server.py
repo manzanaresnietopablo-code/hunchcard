@@ -33,7 +33,8 @@ MAX_BODY, MAX_TEXT, MAX_TALKS, FORGET = 65536, 8000, 10000, 3600
 class Desk:
     """The conversations that are open now."""
 
-    def __init__(self, needs: dict[str, str], llm: Callable[[str], str], *, file: Path | None = None, **options):
+    def __init__(self, needs: dict[str, str], llm: Callable[[str], str], *, file: Path | None = None, how: dict[str, str] | None = None, **options):
+        options["how"] = how
         self.needs, self.llm, self.file, self.options = needs, llm, file, options
         self.experience = Experience.from_dict(json.loads(file.read_text(encoding="utf-8"))) if file and file.exists() else Experience()
         self.talks: dict[str, list] = {}  # id: listener, last time, its lock
@@ -55,9 +56,12 @@ class Desk:
     def hear(self, id: str, message: str) -> dict[str, Any]:
         listener, _, lock = self._find(id)
         with lock:  # the messages of a conversation, one at a time
-            reading = listener.read(message)
+            reading = listener.read(message)  # without holding the others while the models think
+            by = "expert" if listener.expert and listener.talk.doubts(reading) else None
+            if by:
+                reading = listener.read(message, listener.expert)
             with self.lock:  # what is learned is shared
-                step = listener.take(message, reading)
+                step = listener.take(message, reading, by)
                 self._save()
             return {"act": [], "ask": [], **step_dict(step), "guide": listener.guide(step), "attended": list(listener.talk.done), "note": listener.note()}
 
