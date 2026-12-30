@@ -188,7 +188,7 @@ async function examine(which) {
   if (total.card.of) { if (withClaude) { for (const w of ways) { const r = total[w]; line(`${t.way[w]}: ${n(r.points)} ${t.pts}. ${t.xrow(r.good, r.of, r.wrong, n(r.asks / r.of))}`); } line(t.same); } else line(t.xsum(total.card.good, total.card.of, total.card.wrong)); }
   $('stop').hidden = true; $('copy').hidden = !rows.length; $('go').disabled = $('all').disabled = false;
   const short = l => Object.fromEntries(Object.entries(l).filter(([, v]) => v > .02).map(([k, v]) => [k, +v.toFixed(2)]));
-  report = JSON.stringify({ version: '0.11', reader: withClaude ? 'claude' : 'small', total, cases: rows.sort((a, b) => a.i - b.i).map(r => ({ i: r.i, way: r.way, r: r.result, w: r.wrong, q: r.asks, log: r.log.map(({ text, reading: x, out }) => ({ t: text, p: x?.parts.map(p => short(p.like)), y: x?.yes, n: x?.no, k: x?.kind || undefined, act: out.act, ask: out.ask ?? undefined, undo: out.undo.length ? out.undo : undefined, say: out.say ?? undefined })) })) });
+  report = JSON.stringify({ version: '0.12', reader: withClaude ? 'claude' : 'small', total, cases: rows.sort((a, b) => a.i - b.i).map(r => ({ i: r.i, way: r.way, r: r.result, w: r.wrong, q: r.asks, log: r.log.map(({ text, reading: x, out }) => ({ t: text, p: x?.parts.map(p => short(p.like)), y: x?.yes, n: x?.no, k: x?.kind || undefined, act: out.act, ask: out.ask ?? undefined, undo: out.undo.length ? out.undo : undefined, say: out.say ?? undefined })) })) });
 }
 $('go').onclick = () => examine(SHORT); $('all').onclick = () => examine(CASES.map((_, i) => i)); $('stop').onclick = () => { exam++; $('stop').hidden = true; $('go').disabled = $('all').disabled = false; };
 $('copy').onclick = async () => {

@@ -4,7 +4,7 @@
 
 **[Try the demo](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: write as a customer and watch two agents believe, act and ask.
 
-[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.11, experimental
+[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.12, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
 
@@ -21,7 +21,7 @@ It does not read minds, and it does not make an AI feel anything.
 
 **Use it** when
 
-- you want **a cheap model to do most of the work, and a dear one only when it is needed**. In our test, 12% to 42% of the messages were enough for the dear one;
+- you want **a cheap model to do most of the work, and a dear one only when it is needed**. In our test, the dear one only had to read 25% to 55% of the messages, and the result was almost the same;
 - the reader is **a small model or a classifier**: it learns how far to believe it, and when to ask;
 - **several agents** see different parts of a person's story and cannot, or should not, share all of it: different companies, private data, or handoffs between tools;
 - **people take over from the AI**, and need to know what is known and how sure it is.
@@ -52,7 +52,7 @@ listener.guide(step)     # the same in words, for the model that writes the answ
 - **Start from a ready list of needs:** `Listener(**pack("clinic"), llm=my_model)`. There are six, for a shop, a clinic, a hotel, a phone company, an app, and `talk`, for people telling you about their life: do they want advice, or to be listened to? Change what does not fit yours. `talk` is based on [published research](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/PEOPLE.md), and no psychologist has reviewed it yet.
 - **From any other program** (a website, n8n, Make, Zapier): `hunchcard serve --needs shop --url ... --model ...` answers over HTTP. Send a message to `/hear` and it says what to do. See the [guide](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/INTEGRATION.md#from-any-program-over-http).
 - **Some things are for a person.** `to_person` are needs that an AI must not handle, and `urgent` those that cannot wait for a question. Someone who is fed up is not asked again and again. Whoever takes over gets a `note()` with what is known and how sure it is, and none of the words.
-- **Pay less:** `Listener(needs, cheap_model, expert=dear_model)`. The dear one only reads a message when with the cheap one it would have to ask, or would be lost.
+- **Pay less:** `Listener(needs, cheap_model, expert=dear_model)`. The dear one only reads a message when with the cheap one it would have to ask, or would not be sure enough, and the cheap one learns from it.
 - **Another way to call your model:** instead of `connect`, give it any function that takes a prompt and returns text.
 - **With MCP:** add the command `uvx --with "mcp>=2.4" hunchcard mcp` to your assistant. Its tool `hear` does the same, and the assistant rates the messages itself. This part needs Python 3.11; the rest works from 3.10.
 - **In JavaScript:** [js/reader.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/reader.js) and [js/talk.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/talk.js). Both languages are checked with the same conversations.
@@ -111,18 +111,20 @@ It needs a CSV file with three columns (`conversation`, `text`, `need`) and tell
 
 ## Does it help?
 
-**A cheap model first, and the dear one only when there is doubt.** The cheap model reads every message. When with its reading Hunchcard would have to ask, or would be lost, Claude reads that message. 90 real conversations, with Claude's own readings, made without seeing the answers (`experiments/cheap_first.py`).
+**A cheap model first, and the dear one only when there is doubt.** The cheap model reads every message. When with its reading Hunchcard would have to ask, or would not be sure enough, Claude reads that message, and the cheap one learns from it. These are 50 new conversations, which Claude read without seeing the answers after everything was decided (`experiments/cheap_first.py`).
 
-| Points / messages that Claude had to read | ABCD, 70 | MultiWOZ, 20 |
+| Points / messages that Claude had to read | ABCD, 20 | MultiWOZ, 30 |
 |---|---|---|
-| Only Claude | 0.77 / 100% | 0.93 / 100% |
-| **A trained classifier first** | **0.80 / 12%** | **0.90 / 22%** |
-| **SmolLM2 first**, a language model of 98 MB with no training | **0.77 / 23%** | 0.80 / 42% |
-| Only the classifier | 0.63 / 0% | 0.40 / 0% |
-| Only SmolLM2 | 0.26 / 0% | −0.26 / 0% |
+| Only Claude | 0.93 / 100% | 0.88 / 100% |
+| **A trained classifier first** | **0.92 / 28%** | **0.91 / 36%** |
+| **SmolLM2 first**, a language model of 98 MB with no training | **0.93 / 25%** | **0.93 / 55%** |
+| Only the classifier | 0.59 / 0% | 0.28 / 0% |
+| Only SmolLM2 | 0.38 / 0% | −0.21 / 0% |
 
-- **This is the clearest use we have found.** In ABCD it did as well as sending everything to the dear model, with 77% to 88% fewer messages. In MultiWOZ, with SmolLM2, it lost 0.15 ±0.15 points.
-- When to call the dear model was adjusted with other conversations, after a first try in these ones missed needs in MultiWOZ. They are few, and only the customers' answers were simulated.
+- **This is the clearest use we have found, and it held with new conversations.** The four differences with sending everything to Claude were between −0.03 and +0.03 points, with margins of up to 0.09.
+- **It saves less when people need several things.** We had hoped for less than 35% and 50% in MultiWOZ, and it was 36% and 55%.
+- In the 90 conversations used to adjust it, the difference went from −0.11 to +0.03, with 21% to 60% of the messages.
+- They are few conversations, they start from nothing, and only the customers' answers were simulated. With SmolLM2 it does not know how common each need is, so the points of "only Claude" change a little: 0.91 and 0.97.
 
 **A small language model, alone.** SmolLM2 read 600 conversations of each set (`experiments/small_model.py`). Doing what it says when it is 50% sure, it made 97 to 119 wrong decisions per 100 customers. **With Hunchcard, 5 to 6.** But it does not work miracles: it solved everything in 67% of ABCD, 49% of MultiWOZ and 99.6% of Taskmaster-2, and the points stayed low (0.19, −0.17 and 0.58). A model this small needs someone behind it.
 

@@ -1,7 +1,7 @@
 // What to do after each message of a person: act, ask, listen or call someone. The same as src/hunchcard/talk.py.
 import { belief, decide, observe, trust } from './hunchcard.js';
 
-const DAY = 864e5, ELSE = .25, DOUBT = .25, HINT = .4, STAY = .85, rank = b => Object.entries(b).sort((x, y) => y[1] - x[1]), top = like => rank(like)[0][0];
+const DAY = 864e5, ELSE = .25, DOUBT = .1, SURE = .95, HINT = .4, STAY = .85, rank = b => Object.entries(b).sort((x, y) => y[1] - x[1]), top = like => rank(like)[0][0];
 const flat = like => { const v = Object.values(like); return Math.min(...v) > .35 * Math.max(...v); };
 
 export class Talk {
@@ -10,7 +10,7 @@ export class Talk {
     this.needs = [...new Set(needs)];
     if (this.needs.length < 2) throw new Error('a conversation needs at least two things that the person may need');
     const names = Object.keys(experts), t = given ?? trust({ known: [by, ...names], weights: Object.fromEntries(names.map(k => [k, 1])) });
-    Object.assign(this, { by, channel, trust: t, bar: atLeast ?? decide(1, { harm }).needed, waiting: [], closed: [], done: [], last: {}, tries: 0, blanks: 0, n: 0, experience, experts, reader: by, bet: [], denied: [], hints: {}, upset: 0, toPerson: this.needs.filter(k => toPerson.includes(k) || urgent.includes(k)), urgent: this.needs.filter(k => urgent.includes(k)) });
+    Object.assign(this, { by, channel, trust: t, bar: atLeast ?? decide(1, { harm }).needed, waiting: [], closed: [], done: [], last: {}, tries: 0, blanks: 0, n: 0, experience, experts, reader: by, bet: [], trial: [], denied: [], hints: {}, upset: 0, toPerson: this.needs.filter(k => toPerson.includes(k) || urgent.includes(k)), urgent: this.needs.filter(k => urgent.includes(k)) });
     const w = this.needs.map(k => usual ? usual[k] : 1), sum = w.reduce((a, b) => a + b, 0);
     if (!w.every(v => v > 0 && Number.isFinite(v))) throw new Error('`usual` must give every need a number above 0');
     this.usual = Object.fromEntries(this.needs.map((k, i) => [k, w[i] / sum]));
@@ -21,10 +21,12 @@ export class Talk {
     return { topic: 'need', prior, evidence: [], stated: null, stated_at: null, stated_by: null, expires: new Date(Date.now() + DAY).toISOString() };
   }
   rank(claim = this.claim) { return rank(belief(claim, this.trust)); }
-  /** Would this reading make it ask, get lost or call a person? Then a better reader is worth its price. Nothing changes. */
+  /** Would this reading make it ask, get lost or call a person? Then a better reader is worth its price. If one takes the message, hear() teaches the usual one with it. */
   doubts(reading) {
     const { trust: t, experience, experts, ...rest } = this, copy = Object.assign(Object.create(Object.getPrototypeOf(this)), structuredClone(rest), { trust: t, experience, experts, bet: [] });
     const s = copy.hear(reading);
+    this.trial = [...copy.bet.map(b => [...b]), ...Object.entries(copy.hints).filter(([k, p]) => p > (this.hints[k] ?? 0) && !copy.done.includes(k)).map(([k, p]) => [k, p, 2])];
+    if (copy.bet.some(([k, p, kind]) => s.act.includes(k) && (copy.book?.sure(p, kind) ?? (+kind === 3 ? .95 : p)) < SURE)) return true; // sure enough to act if there was nobody better, but there is
     return s.ask.length > 0 || ['more', 'reword', 'person'].includes(s.say)
       || Object.entries(copy.hints).some(([k, p]) => !copy.done.includes(k) && !copy.denied.includes(k) && p > (this.hints[k] ?? 0) && (copy.book?.sure(p, 2) ?? p) >= DOUBT); // or a hint of something else
   }
@@ -56,6 +58,11 @@ export class Talk {
       this.book.note(p, right, later);
     }
     this.bet = []; this.reader = by || this.by;
+    if (by && by !== this.by && this.experience) { // a better reader has read what the usual one was going to misread, or not: a lesson for free
+      const sees = this.needs.filter(k => clear.includes(k) || parts.some(p => !flat(p) && this.alone(p, k) >= .8));
+      for (const [k, p, kind] of this.trial) if (sees.length || kind === 2) this.experience.note(p, sees.includes(k), kind); // a message that says nothing does not settle what came before it
+    }
+    this.trial = [];
     const before = this.done.length > 0;
     this.upset += +!!upset;
 

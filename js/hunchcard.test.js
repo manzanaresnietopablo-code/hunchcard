@@ -60,11 +60,13 @@ test('a whole conversation, the same as in Python', async () => {
 
 test('the dear model only reads when the cheap one is not enough', async () => {
   const { Listener } = await import('./reader.js'), needs = { a: 'one', b: 'two', c: 'three' }, say = (parts, clear = []) => async () => ({ parts: [parts], clear });
-  let dear = 0;
-  const listen = cheap => new Listener(needs, cheap, { expert: async () => { dear++; return { parts: [{ a: 1, b: .02, c: .02 }], clear: ['a'] }; } });
+  let dear = 0; const { Experience } = await import('./experience.js'), exp = new Experience('cheap');
+  for (let i = 0; i < 60; i++) exp.note(.95, true, 3);
+  const listen = cheap => new Listener(needs, cheap, { audit: 0, experience: exp, expert: async () => { dear++; return { parts: [{ a: 1, b: .02, c: .02 }], clear: ['a'] }; } });
   assert.deepEqual((await listen(say({ a: .02, b: 1, c: .02 }, ['b'])).hear('x')).act, ['b']);
   assert.equal(dear, 0);
-  const l = listen(say({ a: .9, b: 1, c: .5 }));
+  const l = listen(say({ a: .9, b: 1, c: .2 }));
   assert.deepEqual((await l.hear('x')).act, ['a']);
+  assert.equal(exp.size, 61); // and the cheap one learns from it
   assert.deepEqual([dear, l.consulted, l.talk.closed[0].stated_by], [1, 1, 'expert']);
 });

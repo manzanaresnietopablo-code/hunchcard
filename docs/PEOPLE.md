@@ -1,5 +1,7 @@
 # Helping people: what the research says, and what Hunchcard does with it
 
+[Español](PERSONAS.es.md)
+
 This is about `pack("talk")`, for an AI that people tell about their lives, and about the parts of the library that deal with people who are upset or at risk. It was written by an AI from published studies. **No psychologist has reviewed it yet, and it has not been tested with people at risk.** If you are a professional and see something wrong, please [tell us](https://github.com/manzanaresnietopablo-code/hunchcard/issues).
 
 | What is known | What Hunchcard does |

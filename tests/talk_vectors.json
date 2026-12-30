@@ -3,10 +3,16 @@
 "by": "a",
 "seen": [
 [
--11,
+-16,
 3,
 1,
 1
+],
+[
+-11,
+3,
+2,
+2
 ],
 [
 -10,
@@ -33,6 +39,12 @@
 1
 ],
 [
+-6,
+2,
+0,
+1
+],
+[
 -5,
 0,
 1,
@@ -51,6 +63,24 @@
 1
 ],
 [
+-3,
+1,
+1,
+1
+],
+[
+-3,
+3,
+1,
+1
+],
+[
+-2,
+1,
+0,
+2
+],
+[
 -1,
 0,
 1,
@@ -60,6 +90,12 @@
 -1,
 1,
 1,
+1
+],
+[
+-1,
+2,
+0,
 1
 ],
 [
@@ -81,6 +117,12 @@
 2
 ],
 [
+1,
+2,
+0,
+1
+],
+[
 2,
 0,
 1,
@@ -97,6 +139,12 @@
 0,
 1,
 1
+],
+[
+3,
+2,
+0,
+2
 ],
 [
 3,
@@ -125,8 +173,8 @@
 [
 7,
 1,
-1,
-1
+2,
+2
 ],
 [
 7,
@@ -141,8 +189,20 @@
 1
 ],
 [
+8,
+2,
+1,
+1
+],
+[
 9,
 0,
+1,
+1
+],
+[
+12,
+3,
 1,
 1
 ]
@@ -909,18 +969,18 @@
 },
 "w": [
 [
-1.1339898335319767,
-0.6960622244163714,
-0.9890222139793945
+0.8925242923485904,
+0.8088114959402569,
+0.27619918929077236
 ],
 [
-0.0,
-1.0,
+-1.0524574765553285,
+1.0446427476835098,
 0.0
 ],
 [
-2.2327636539764213,
-0.15730812122813023,
+2.3113895405140803,
+0.0908246746008109,
 0.0
 ]
 ]
@@ -3425,7 +3485,7 @@
 "upset": false
 },
 "by": "expert",
-"doubt": false,
+"doubt": true,
 "step": {
 "again": "n0"
 },
@@ -3840,19 +3900,16 @@
 "upset": false
 },
 "by": null,
-"doubt": true,
+"doubt": false,
 "step": {
-"ask": [
-"n8"
-],
 "again": "n3"
 },
 "done": [
 "n3"
 ],
 "rank": [
-"n0",
-0.1
+"n3",
+0.3419866020805192
 ]
 },
 {
@@ -3875,8 +3932,8 @@
 "n3"
 ],
 "rank": [
-"n0",
-0.1
+"n3",
+0.3419866020805192
 ]
 },
 {
@@ -3905,7 +3962,8 @@
 "doubt": true,
 "step": {
 "ask": [
-"n9"
+"n9",
+"n8"
 ]
 },
 "done": [
@@ -3913,7 +3971,7 @@
 ],
 "rank": [
 "n9",
-0.27672328284807307
+0.2721993355257352
 ]
 },
 {
@@ -3955,7 +4013,7 @@
 ],
 "rank": [
 "n9",
-0.27672328284807307
+0.2721993355257352
 ]
 },
 {
@@ -3998,9 +4056,6 @@
 "by": null,
 "doubt": true,
 "step": {
-"ask": [
-"n8"
-],
 "again": "n0"
 },
 "done": [
@@ -4009,7 +4064,7 @@
 ],
 "rank": [
 "n0",
-0.1
+0.5720441235328361
 ]
 }
 ]
@@ -4306,7 +4361,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n1"
@@ -4828,7 +4883,7 @@
 "upset": false
 },
 "by": "expert",
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n1"
@@ -5065,7 +5120,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n3"
@@ -5504,7 +5559,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n1"
@@ -6128,7 +6183,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n1",
@@ -7011,7 +7066,7 @@
 "upset": true
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n5",
@@ -8908,7 +8963,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n0"
@@ -9501,7 +9556,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n6"
@@ -9722,11 +9777,8 @@
 "upset": false
 },
 "by": null,
-"doubt": true,
+"doubt": false,
 "step": {
-"ask": [
-"n0"
-],
 "again": "n2"
 },
 "done": [
@@ -9736,7 +9788,7 @@
 ],
 "rank": [
 "n2",
-0.22499999999999998
+0.828476504595587
 ]
 },
 {
@@ -9773,7 +9825,7 @@
 ],
 "rank": [
 "n2",
-0.22499999999999998
+0.828476504595587
 ]
 },
 {
@@ -9807,8 +9859,11 @@
 "by": null,
 "doubt": true,
 "step": {
+"ask": [
+"n0",
+"n5"
+],
 "again": "n2",
-"say": "person",
 "upset": true
 },
 "done": [
@@ -9817,8 +9872,8 @@
 "n2"
 ],
 "rank": [
-"n2",
-0.22499999999999998
+"n0",
+0.2554260462436137
 ]
 }
 ]
@@ -10443,7 +10498,7 @@
 "upset": true
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n3"
@@ -10668,7 +10723,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n2"
@@ -10930,7 +10985,7 @@
 "upset": true
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n4"
@@ -10971,17 +11026,14 @@
 "by": null,
 "doubt": true,
 "step": {
-"ask": [
-"n3"
-],
 "again": "n4"
 },
 "done": [
 "n4"
 ],
 "rank": [
-"n0",
-0.1111111111111111
+"n4",
+0.8828563102209207
 ]
 },
 {
@@ -11008,17 +11060,16 @@
 "upset": false
 },
 "by": null,
-"doubt": true,
+"doubt": false,
 "step": {
-"again": "n4",
-"say": "person"
+"again": "n4"
 },
 "done": [
 "n4"
 ],
 "rank": [
-"n0",
-0.1111111111111111
+"n4",
+0.8828563102209207
 ]
 },
 {
@@ -11054,16 +11105,16 @@
 "upset": false
 },
 "by": null,
-"doubt": true,
+"doubt": false,
 "step": {
-"say": "person"
+"again": "n4"
 },
 "done": [
 "n4"
 ],
 "rank": [
-"n3",
-0.3438911209085924
+"n4",
+0.6265573969093281
 ]
 }
 ]
@@ -11234,7 +11285,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n3"
@@ -11730,7 +11781,7 @@
 "upset": true
 },
 "by": "expert",
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n1"
@@ -12111,17 +12162,17 @@
 "upset": true
 },
 "by": null,
-"doubt": true,
+"doubt": false,
 "step": {
-"say": "person",
+"say": "bye",
 "upset": true
 },
 "done": [
 "n0"
 ],
 "rank": [
-"n0",
-0.125
+"n5",
+0.7214051671361122
 ]
 },
 {
@@ -12165,8 +12216,8 @@
 "n0"
 ],
 "rank": [
-"n1",
-0.39276891734571207
+"n5",
+0.40892296291953795
 ]
 },
 {
@@ -12496,7 +12547,7 @@
 "upset": false
 },
 "by": "expert",
-"doubt": false,
+"doubt": true,
 "step": {
 "again": "n1"
 },
@@ -14026,7 +14077,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n7"
@@ -14536,7 +14587,7 @@
 "upset": false
 },
 "by": "expert",
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n0"
@@ -14624,7 +14675,7 @@
 "upset": false
 },
 "by": null,
-"doubt": false,
+"doubt": true,
 "step": {
 "act": [
 "n1"

@@ -17,7 +17,7 @@ from .reader import guide
 from .talk import Reading, Talk, step_dict
 from .trust import Trust
 
-server = MCPServer("hunchcard", version="0.11.0", instructions=(
+server = MCPServer("hunchcard", version="0.12.0", instructions=(
     "Use these tools when you infer something about a person or receive someone else's inference. "
     "Treat every belief as a guess, ask when the decision says so, and let the person correct it. "
     "Do not create cards to score, rank, watch or diagnose people."))

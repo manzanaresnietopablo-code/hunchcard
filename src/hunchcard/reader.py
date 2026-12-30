@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import urllib.request
 from typing import Callable
 
@@ -94,19 +95,25 @@ class Listener:
     """
 
     def __init__(self, needs: dict[str, str], llm: Callable[[str], str], *, how: dict[str, str] | None = None, expert: Callable[[str], str] | None = None,
-                 expert_experience: Experience | None = None, **options):
+                 expert_experience: Experience | None = None, audit: float = .02, **options):
         """`needs`: a short name and what it means, in your words. Good definitions matter. `how`: what guide() says about attending
         each one, if you want to. `expert`: a better and dearer model, which only reads a message when with the first one it would have to
-        ask, or would be lost. `options` go to Talk."""
+        ask, or would be lost, and a few more at random (`audit`) to find mistakes that nobody doubts. If the first one has an
+        `experience`, it learns from the expert each time. `options` go to Talk."""
         self.how, self.needs, self.llm, self.talk, self.before = how or {}, dict(needs), llm, Talk(needs, **{**({"experts": {"expert": expert_experience}} if expert else {}), **options}), []
-        self.expert, self.consulted = expert, 0
+        self.expert, self.consulted, self.audit = expert, 0, audit
 
     def hear(self, message: str) -> Step:
         first = self.read(message)
-        if self.expert is None or not self.talk.doubts(first):
+        if not self.consults(first):
             return self.take(message, first)
-        self.consulted += 1
         return self.take(message, self.read(message, self.expert), "expert")
+
+    def consults(self, reading: Reading) -> bool:
+        """Does the expert have to read this message too?"""
+        yes = self.expert is not None and (self.talk.doubts(reading) or random.random() < self.audit)
+        self.consulted += yes
+        return yes
 
     def read(self, message: str, llm: Callable[[str], str] | None = None) -> Reading:
         """What the model sees in the message. Nothing changes yet."""

@@ -1,6 +1,13 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.11.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.12.0, which reads and writes cards 0.2.
+
+## 0.12.0
+
+- **The cheap model learns from the dear one.** Each time the dear one reads a message, what the cheap one would have done is a lesson for its `Experience`. With a better reader at hand, it also has to be surer to act alone, and 2% of the messages that nobody doubts are checked.
+- **Checked with 50 new conversations**, read after everything was decided: the result was within 0.03 points of sending everything to Claude, with 25% to 55% of the messages. In MultiWOZ it saves a little less than we had hoped.
+- `GET /stats` in `hunchcard serve`: messages, questions, mistakes, and how much the dear model had to read.
+- In Spanish: [a page for companies](docs/EMPRESAS.es.md) and [what the research says about helping people](docs/PERSONAS.es.md).
 
 ## 0.11.0
 

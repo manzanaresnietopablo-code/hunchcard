@@ -4,7 +4,7 @@
 
 **[Prueba la demostración](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: escribe como un cliente y mira lo que creen, hacen y preguntan dos IAs.
 
-[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.11, experimental
+**[Para empresas, en una página](docs/EMPRESAS.es.md)** · [English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.12, experimental
 
 *Hunch* significa «corazonada» en inglés: una suposición a partir de pequeñas señales.
 
@@ -23,7 +23,7 @@ No lee la mente ni hace que una IA sienta.
 
 **Úsalo** cuando
 
-- quieres que **un modelo barato haga casi todo el trabajo, y uno caro solo lo que haga falta**. En nuestra prueba, al caro le bastó con leer entre el 12 % y el 42 % de los mensajes;
+- quieres que **un modelo barato haga casi todo el trabajo, y uno caro solo lo que haga falta**. En nuestra prueba, al caro le bastó con leer entre el 25 % y el 55 % de los mensajes, y el resultado fue casi el mismo;
 - quien lee es **un modelo pequeño o un clasificador**: aprende hasta dónde creerlo y cuándo preguntar;
 - **varias IAs** ven partes distintas de lo que cuenta una persona y no pueden, o no deben, compartirlo todo: empresas distintas, datos privados o pases de una herramienta a otra;
 - **una persona toma el relevo de la IA** y necesita saber qué se sabe y con cuánta seguridad.
@@ -51,10 +51,10 @@ step.act, step.ask       # needs to attend now, needs to ask about
 listener.guide(step)     # the same in words, for the model that writes the answer
 ```
 
-- **Empieza con una lista de necesidades ya hecha:** `Listener(**pack("clinic"), llm=mi_modelo)`. Hay seis: una tienda, una clínica, un hotel, una compañía de teléfono, una app y `talk`, para quien cuenta algo de su vida: ¿quiere un consejo o que le escuchen? Cambia lo que no encaje con lo tuyo. `talk` se apoya en [estudios publicados](docs/PEOPLE.md), en inglés, y todavía no lo ha revisado ningún psicólogo.
+- **Empieza con una lista de necesidades ya hecha:** `Listener(**pack("clinic"), llm=mi_modelo)`. Hay seis: una tienda, una clínica, un hotel, una compañía de teléfono, una app y `talk`, para quien cuenta algo de su vida: ¿quiere un consejo o que le escuchen? Cambia lo que no encaje con lo tuyo. `talk` se apoya en [estudios publicados](docs/PERSONAS.es.md), y todavía no lo ha revisado ningún psicólogo.
 - **Desde cualquier otro programa** (una web, n8n, Make, Zapier): `hunchcard serve --needs shop --url ... --model ...` responde por HTTP. Envía un mensaje a `/hear` y te dice qué hacer. Mira la [guía](docs/INTEGRATION.md#from-any-program-over-http), en inglés.
 - **Hay cosas que son para una persona.** `to_person` son las necesidades que una IA no debe llevar, y `urgent` las que no pueden esperar a una pregunta. A quien está harto no se le pregunta una y otra vez. Quien toma el relevo recibe una nota, `note()`, con lo que se sabe y con cuánta seguridad, sin las palabras de la persona.
-- **Paga menos:** `Listener(needs, modelo_barato, expert=modelo_caro)`. El caro solo lee un mensaje cuando, con el barato, tendría que preguntar o estaría perdido.
+- **Paga menos:** `Listener(needs, modelo_barato, expert=modelo_caro)`. El caro solo lee un mensaje cuando, con el barato, tendría que preguntar o no estaría bastante seguro, y el barato aprende de ello.
 - **Otra forma de llamar a tu modelo:** en lugar de `connect`, dale cualquier función que reciba un texto y devuelva otro.
 - **Con MCP:** añade a tu asistente el comando `uvx --with "mcp>=2.4" hunchcard mcp`. Su herramienta `hear` hace lo mismo, y es el propio asistente quien valora los mensajes. Esta parte necesita Python 3.11; el resto funciona desde el 3.10.
 - **En JavaScript:** [js/reader.js](js/reader.js) y [js/talk.js](js/talk.js). Los dos lenguajes se comprueban con las mismas conversaciones.
@@ -113,18 +113,20 @@ Necesita un archivo CSV con tres columnas (`conversation`, `text`, `need`) y te 
 
 ## ¿Sirve de algo?
 
-**Primero un modelo barato, y el caro solo cuando hay duda.** El barato lee todos los mensajes. Cuando, con su lectura, Hunchcard tendría que preguntar o estaría perdido, ese mensaje lo lee Claude. 90 conversaciones reales, con lecturas que hizo Claude sin ver las soluciones (`experiments/cheap_first.py`).
+**Primero un modelo barato, y el caro solo cuando hay duda.** El barato lee todos los mensajes. Cuando, con su lectura, Hunchcard tendría que preguntar o no estaría bastante seguro, ese mensaje lo lee Claude, y el barato aprende de ello. Son 50 conversaciones nuevas, que Claude leyó sin ver las soluciones cuando ya estaba todo decidido (`experiments/cheap_first.py`).
 
-| Puntos / mensajes que tuvo que leer Claude | ABCD, 70 | MultiWOZ, 20 |
+| Puntos / mensajes que tuvo que leer Claude | ABCD, 20 | MultiWOZ, 30 |
 |---|---|---|
-| Solo Claude | 0,77 / 100 % | 0,93 / 100 % |
-| **Primero un clasificador entrenado** | **0,80 / 12 %** | **0,90 / 22 %** |
-| **Primero SmolLM2**, un modelo de lenguaje de 98 MB sin entrenar | **0,77 / 23 %** | 0,80 / 42 % |
-| Solo el clasificador | 0,63 / 0 % | 0,40 / 0 % |
-| Solo SmolLM2 | 0,26 / 0 % | −0,26 / 0 % |
+| Solo Claude | 0,93 / 100 % | 0,88 / 100 % |
+| **Primero un clasificador entrenado** | **0,92 / 28 %** | **0,91 / 36 %** |
+| **Primero SmolLM2**, un modelo de lenguaje de 98 MB sin entrenar | **0,93 / 25 %** | **0,93 / 55 %** |
+| Solo el clasificador | 0,59 / 0 % | 0,28 / 0 % |
+| Solo SmolLM2 | 0,38 / 0 % | −0,21 / 0 % |
 
-- **Es el uso más claro que hemos encontrado.** En ABCD funcionó igual de bien que mandarlo todo al modelo caro, con entre un 77 % y un 88 % menos de mensajes. En MultiWOZ, con SmolLM2, perdió 0,15 ±0,15 puntos.
-- Cuándo llamar al caro se ajustó con otras conversaciones, después de que un primer intento con estas dejara escapar necesidades en MultiWOZ. Son pocas, y solo son simuladas las respuestas de los clientes.
+- **Es el uso más claro que hemos encontrado, y se mantuvo con conversaciones nuevas.** Las cuatro diferencias con mandarlo todo a Claude quedaron entre −0,03 y +0,03 puntos, con márgenes de hasta 0,09.
+- **Ahorra menos cuando la gente necesita varias cosas.** En MultiWOZ esperábamos menos del 35 % y del 50 %, y fue el 36 % y el 55 %.
+- En las 90 conversaciones usadas para ajustarlo, la diferencia fue de −0,11 a +0,03, con entre el 21 % y el 60 % de los mensajes.
+- Son pocas conversaciones, empieza desde cero y solo son simuladas las respuestas de los clientes. Con SmolLM2 no sabe cuánto se repite cada necesidad, así que los puntos de «solo Claude» cambian un poco: 0,91 y 0,97.
 
 **Un modelo de lenguaje pequeño, solo.** SmolLM2 leyó 600 conversaciones de cada conjunto (`experiments/small_model.py`). Hacer lo que dice cuando está seguro al 50 % llevó a entre 97 y 119 decisiones equivocadas por cada 100 clientes. **Con Hunchcard, a 5 o 6.** Pero no hace milagros: resolvió todo en el 67 % de ABCD, el 49 % de MultiWOZ y el 99,6 % de Taskmaster-2, y los puntos se quedaron bajos (0,19, −0,17 y 0,58). Un modelo tan pequeño necesita a alguien detrás.
 

@@ -37,11 +37,11 @@ export function turnReading(reply, needs) {
 }
 
 export class Listener {
-  /** llm: async (prompt) => text or JSON. expert: a better and dearer one, which only reads when with the first it would have to ask, or would be lost. The rest goes to Talk. */
-  constructor(needs, llm, { expert, expertExperience = null, ...options } = {}) { Object.assign(this, { needs, llm, expert, consulted: 0, before: [], talk: new Talk(Object.keys(needs), { ...(expert && { experts: { expert: expertExperience } }), ...options }) }); }
+  /** llm: async (prompt) => text or JSON. expert: a better and dearer one, which only reads when with the first it would have to ask, or would be lost, and a few more at random (audit). If the first one has an experience, it learns from the expert each time. The rest goes to Talk. */
+  constructor(needs, llm, { expert, expertExperience = null, audit = .02, ...options } = {}) { Object.assign(this, { needs, llm, expert, audit, consulted: 0, before: [], talk: new Talk(Object.keys(needs), { ...(expert && { experts: { expert: expertExperience } }), ...options }) }); }
   async hear(message) {
     let reading = await this.read(message, this.llm), by = null;
-    if (this.expert && this.talk.doubts(reading)) { reading = await this.read(message, this.expert); by = 'expert'; this.consulted++; }
+    if (this.expert && (this.talk.doubts(reading) || Math.random() < this.audit)) { reading = await this.read(message, this.expert); by = 'expert'; this.consulted++; }
     this.before.push(message);
     return this.talk.hear(reading, by);
   }

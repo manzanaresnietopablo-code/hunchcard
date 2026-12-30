@@ -15,7 +15,8 @@ from .experience import Experience
 from .trust import Trust
 
 ELSE = .25  # how likely another need must be to ask about it when the message seems to be about one already attended
-DOUBT = .25  # how likely a need that was only hinted at must be, to have the message read by a better reader
+SURE = .95  # with a better reader at hand, how sure the usual one must be to act without it
+DOUBT = .1  # how likely a need that was only hinted at must be, to have the message read by a better reader
 HINT = .4  # how likely a need that was only hinted at must be, to ask about it when they are leaving
 STAY = 0.85  # once a need is attended, how likely the next message is still about it. Chosen in experiments/whole_conversations.py
 KINDS = ("", "thanks", "bye")
@@ -89,6 +90,7 @@ class Talk:
         self.claim, self.waiting, self.closed = self._fresh(), [], []
         self.done: list[str] = []
         self.last: dict[str, list[str]] = {}
+        self.trial: list[tuple[str, float, int]] = []  # what the usual reader would have bet, if a better one is going to read
         self.denied: list[str] = []
         self.hints: dict[str, float] = {}
         self.tries = self.blanks = self.n = 0
@@ -110,11 +112,20 @@ class Talk:
         return self.experience if self.reader == self.by else self.experts[self.reader]
 
     def _sure(self, p: float, kind: int | None = None) -> float:
-        return p if self._book is None else self._book.sure(p, int(bool(self.done)) if kind is None else kind)
+        if self._book is None:
+            return .95 if kind == 3 else p
+        return self._book.sure(p, int(bool(self.done)) if kind is None else kind)
 
     def _alone(self, like: dict[str, float], k: str) -> float:
         """How likely a need is by a single message, without the rest of the conversation."""
         return like[k] * self.usual[k] / sum(like[x] * self.usual[x] for x in self.needs)
+
+    def _taught(self, r: Reading) -> None:
+        """A better reader has read what the usual one was going to misread, or not: a lesson for free."""
+        sees = {k for k in self.needs if k in r.clear or any(not _flat(p) and self._alone(p, k) >= .8 for p in r.parts)}
+        for k, p, kind in self.trial:
+            if self.experience is not None and (sees or kind == 2):  # a message that says nothing does not settle what came before it
+                self.experience.note(p, k in sees, kind)
 
     def _learn(self, yes: list[str], no: list[str], asked: list[str]) -> None:
         """What was asked is settled by the answer. What was done, by a complaint or by its absence."""
@@ -142,6 +153,9 @@ class Talk:
 
         self._learn(yes, no, asked)  # about what the reader of the message before said
         self.reader = by or self.by
+        if by not in (None, self.by):
+            self._taught(r)
+        self.trial = []
         self.upset += r.upset
         out.upset = bool(r.upset)
         before = bool(self.done)
@@ -181,7 +195,7 @@ class Talk:
             if part is None or k in yes or k in no:
                 continue  # the reader contradicts itself, or this is already settled
             p = self._alone(part, k)
-            sure = 1.0 if k in alarm else .95 if self._book is None else self._book.sure(p, 3)
+            sure = 1.0 if k in alarm else self._sure(p, 3)
             if sure < .5 and k not in self.done:
                 continue  # with this reader it means little: one more hint
             clear[k] = part
@@ -298,12 +312,17 @@ class Talk:
         return out
 
     def doubts(self, r: Reading) -> bool:
-        """Would this reading make it ask, get lost or call a person? Then a better reader is worth its price. Nothing changes."""
+        """Would this reading make it ask, get lost or call a person? Then a better reader is worth its price.
+
+        The conversation does not change. If a better reader takes the message, hear() teaches the usual one with it."""
         t = Talk.from_dict(self.to_dict(), trust=self.trust, experience=self.experience, experts=self.experts)
         t.bet = []  # nothing is learned from a rehearsal
         s = t.hear(r)
+        self.trial = [(k, p, kind) for k, p, kind in t.bet] + [(k, p, 2) for k, p in t.hints.items() if p > self.hints.get(k, 0) and k not in t.done]
         if s.ask or s.say in ("more", "reword", "person"):
             return True
+        if any(k in s.act and t._sure(p, kind) < SURE for k, p, kind in t.bet):
+            return True  # sure enough to act if there was nobody better, but there is
         # taken for more of the same, but with a hint of something else
         return any(k not in t.done and k not in t.denied and p > self.hints.get(k, 0) and t._sure(p, 2) >= DOUBT for k, p in t.hints.items())
 

@@ -256,7 +256,8 @@ def test_server(tmp_path):
         yes = '["refund"]' if "asked the person" in prompt else "[]"
         return '{"parts": [%s], "yes": %s}' % (json.dumps(rate("refund", no=.2) if yes == "[]" else rate(no=1)), yes)
 
-    server = serve(Desk(NEEDS, llm, file=file), port=0, token="secret")
+    desk = Desk(NEEDS, llm, file=file)
+    server = serve(desk, port=0, token="secret")
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     def post(path, body, token="secret", kind="application/json"):
@@ -278,6 +279,7 @@ def test_server(tmp_path):
         assert post("/hear", {"conversation": "a", "message": "x"}, token="other")[0] == 401
         assert post("/hear", {"conversation": "a", "message": "x"}, kind="text/plain")[0] == 415
         assert [post("/hear", b)[0] for b in (b"{", [], {"conversation": 3, "message": "x"}, {"conversation": "a"}, {"conversation": "a", "message": "x" * 9000})] == [400] * 5
+        assert desk.stats == {"messages": 3, "read_by_the_expert": 0, "questions": desk.stats["questions"], "attended": 1, "taken_back": 0, "passed_to_a_person": 0}
         assert post("/other", {"conversation": "a", "message": "x"})[0] == 404
     finally:
         server.shutdown()
@@ -298,13 +300,19 @@ def test_the_dear_model_only_reads_when_the_cheap_one_is_not_enough():
     dear = lambda p: asked.append(p) or json.dumps({"parts": [rate("refund", no=.02)], "clear": ["refund"]})
     cheap = lambda like, clear=(): lambda p: json.dumps({"parts": [like], "clear": list(clear)})
     e = Experience("cheap")
-    sure = Listener(NEEDS, cheap(rate("invoice", no=.02), ["invoice"]), expert=dear, experience=e)
+    new = Listener(NEEDS, cheap(rate("refund", no=.02), ["refund"]), expert=dear, experience=e, audit=0)
+    assert new.hear("x").act == ["refund"] and len(asked) == 1 and e.seen  # at first the expert checks it, and the cheap one learns
+    for _ in range(60):
+        e.note(.95, True, 3)
+    asked.clear()
+    n = len(e)
+    sure = Listener(NEEDS, cheap(rate("invoice", no=.02), ["invoice"]), expert=dear, experience=e, audit=0)
     assert sure.hear("x").act == ["invoice"] and not asked
-    lost = Listener(NEEDS, cheap(rate("invoice", "refund", no=.6)), expert=dear, experience=e, expert_experience=Experience("dear"))
+    lost = Listener(NEEDS, cheap(rate("invoice", "refund", no=.2)), expert=dear, experience=e, audit=0, expert_experience=Experience("dear"))
     assert lost.hear("x").act == ["refund"] and lost.consulted == len(asked) == 1
-    assert lost.talk.closed[0].stated_by == "expert" and len(e) == 0
+    assert lost.talk.closed[0].stated_by == "expert" and len(e) == n + 1
     lost.hear("thanks")
-    assert len(e) == 0 and len(lost.talk.experts["expert"]) == 1  # what is learned goes to whoever read the message
+    assert len(e) == n + 1 and len(lost.talk.experts["expert"]) == 1  # what is learned goes to whoever read the message
     with pytest.raises(CardError):
         Talk(NEEDS).hear(Reading(), "someone")
 

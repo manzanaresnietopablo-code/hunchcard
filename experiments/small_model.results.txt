@@ -5,7 +5,7 @@ obeys, from 80%                      46.9%           45.3       0.00   -0.89
 obeys, from 95%                      26.9%           13.0       0.00   -0.12
 Hunchcard                            67.1%            5.7       1.02    0.19
 Hunchcard, learning                  66.9%            5.7       1.02    0.19
-and a perfect reader behind it      100.0%            0.0       0.00    1.00   called for 23% of the messages
+and a perfect reader behind it      100.0%            0.0       0.00    1.00   called for 16% of the messages
 
 MultiWOZ: the first message, right 66% of the time, with 8 needs (at random, 12%)
                                     solved  wrong per 100  questions  points
@@ -14,7 +14,7 @@ obeys, from 80%                      33.4%           22.2       0.00   -0.33
 obeys, from 95%                      10.7%            3.5       0.00    0.00
 Hunchcard                            34.8%            5.7       1.28   -0.21
 Hunchcard, learning                  49.3%            6.1       1.61   -0.17
-and a perfect reader behind it       80.5%            0.0       0.00    0.80   called for 39% of the messages
+and a perfect reader behind it       93.2%            0.0       0.00    0.93   called for 54% of the messages
 
 Taskmaster-2: the first message, right 87% of the time, with 7 needs (at random, 14%)
                                     solved  wrong per 100  questions  points
@@ -23,4 +23,4 @@ obeys, from 80%                      95.0%           23.7       0.00    0.24
 obeys, from 95%                      81.6%            6.2       0.00    0.63
 Hunchcard                            99.4%            5.4       1.11    0.50
 Hunchcard, learning                  99.6%            5.4       0.84    0.58
-and a perfect reader behind it      100.0%            0.0       0.00    1.00   called for 25% of the messages
+and a perfect reader behind it      100.0%            0.3       0.00    0.99   called for 12% of the messages

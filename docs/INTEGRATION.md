@@ -39,7 +39,7 @@ listener = Listener(NEEDS, cheap_model, expert=dear_model, experience=cheap_lear
 listener.consulted   # how many messages the dear one has read in this conversation
 ```
 
-Each model has its own `Experience`: do not mix them. The more the cheap one learns, the better it knows when it can be trusted. If your cheap reader is a classifier, or a model that gives probabilities, use `Talk` directly: `talk.doubts(reading)` says if the message deserves a better reader, and `talk.hear(better, "expert")` takes it. In `hunchcard serve`, add `--expert-model`.
+Each model has its own `Experience`: do not mix them. The cheap one learns each time the dear one reads: at first it is checked often, and then less. The dear one also reads 2% of the messages that nobody doubts (`audit`), to find mistakes that would go unseen. If your cheap reader is a classifier, or a model that gives probabilities, use `Talk` directly: `talk.doubts(reading)` says if the message deserves a better reader, and `talk.hear(better, "expert")` takes it. In `hunchcard serve`, add `--expert-model`.
 
 ### When to call a person
 
@@ -67,7 +67,7 @@ curl http://127.0.0.1:8080/hear -H "Content-Type: application/json" \
   -d '{"conversation": "chat-7", "message": "three weeks and still nothing here"}'
 ```
 
-The answer has `act`, `ask`, `say`, `attended`, a `guide` in words to add to the instructions of the model that writes, and a `note` for a person. When the conversation ends, `POST /end` with its id returns the last note and forgets it. It also forgets after an hour without messages.
+The answer has `act`, `ask`, `say`, `attended`, a `guide` in words to add to the instructions of the model that writes, and a `note` for a person. `GET /stats` counts messages, questions, mistakes that people complained about and messages that the dear model had to read. When the conversation ends, `POST /end` with its id returns the last note and forgets it. It also forgets after an hour without messages.
 
 - `--needs` takes one of the ready lists or a JSON file: `{"needs": {"name": "what it means"}, "to_person": [], "urgent": []}`.
 - It only listens on your own computer. To open it, use `--host`, set `HUNCHCARD_TOKEN`, send it as `Authorization: Bearer ...`, and put HTTPS in front.
