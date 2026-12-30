@@ -208,7 +208,7 @@ $('copy').onclick = async () => {
 /* --- language and reader --- */
 function readers() {
   if (!useClaude) place = 'shop';
-  words(); $('where').hidden = !useClaude; $('where').innerHTML = Object.entries(PLACES[L]).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); $('where').value = place; $('where').setAttribute('aria-label', t.where); $('ex').hidden = place !== 'shop'; $('head').textContent = place === 'talk' ? t.h1own : t.h1;
+  words(); $('where').hidden = !useClaude; $('where').innerHTML = Object.entries(PLACES[L]).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); $('where').value = place; $('where').setAttribute('aria-label', t.where); $('ex').hidden = $('test').hidden = place !== 'shop'; $('head').textContent = place === 'talk' ? t.h1own : t.h1;
   $('reader').textContent = useClaude ? t.rC : t.rS; $('swap').hidden = !sample; $('swap').textContent = useClaude ? t.toS : t.toC;
   $('xp').textContent = useClaude ? t.xpC : t.xpS; $('go').textContent = t.xgo(SHORT.length); $('all').textContent = t.xall(CASES.length);
 }
