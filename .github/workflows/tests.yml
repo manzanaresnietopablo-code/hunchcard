@@ -18,3 +18,5 @@ jobs:
       - run: python examples/two_agents.py
       - run: python examples/support_handoff.py
       - run: cd js && node --test
+      - run: node --test
+        working-directory: demo

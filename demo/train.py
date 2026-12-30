@@ -19,7 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-from phrases import CONCEPTS, FEELINGS, FRESH, HARD, TEST, TRAIN
+from phrases import CONCEPTS, FEELINGS, FRESH, HARD, OTHER, TEST, TRAIN
 from scipy.sparse import diags
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -86,7 +86,7 @@ def fit(rows, size, c):
             "w": {names[i]: [int(round(10 * c)) for c in m.coef_[:, i]] for i in keep}}
 
 
-def needs(folder, hand=(TRAIN, HARD, FRESH), weight=4.0, c=3):
+def needs(folder, hand=(TRAIN, HARD, FRESH, OTHER), weight=4.0, c=3):
     shared, rows = Counter(GROUPS.values()), []
     for lang in ("es", "en"):
         with open(Path(folder) / f"intenciones_{lang}.csv", encoding="utf-8") as f:
