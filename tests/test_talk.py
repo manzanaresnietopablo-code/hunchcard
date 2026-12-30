@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from hunchcard import Card, CardError, Experience, Listener, Reading, Talk, connect, tune
+from hunchcard import Card, CardError, Experience, Listener, Reading, Talk, connect, pack, packs, tune
 from hunchcard import exam
 from hunchcard.cli import main
 from hunchcard.reader import guide, turn_prompt, turn_reading
@@ -21,7 +21,7 @@ def test_same_steps_as_javascript_and_state_can_travel():
     shared = Experience("a")
     for v in VECTORS["talks"]:
         e = shared if v["shared"] else None
-        t = Talk(v["needs"], at_least=v["bar"], usual=v["usual"], experience=e)
+        t = Talk(v["needs"], at_least=v["bar"], usual=v["usual"], experience=e, to_person=v["to_person"], urgent=v["urgent"])
         for turn in v["turns"]:
             assert step_dict(t.hear(Reading(**turn["reading"]))) == turn["step"]
             assert t.done == turn["done"]
@@ -187,3 +187,96 @@ def test_tune_with_past_conversations():
     assert Talk(NEEDS, **settings).hear(Reading([rate("delivery", no=.1)])).act == ["delivery"]
     with pytest.raises(CardError):
         tune([])
+
+
+def test_a_missed_need_is_asked_about_when_they_leave():
+    t = Talk(NEEDS, experience=Experience())
+    t.hear(Reading([rate("refund")], clear=["refund"]))
+    assert not t.hear(Reading([rate("invoice", no=.3)])).ask  # one weak hint is not enough to interrupt
+    assert t.hear(Reading(kind="thanks")).ask == ["invoice"]
+    assert t.hear(Reading(no=["invoice"], kind="thanks")).ask == []
+    assert t.hear(Reading(kind="thanks")).say == "thanks"  # and it does not insist
+
+
+def test_urgent_things_do_not_wait_for_a_question():
+    p = pack("clinic")
+    like = lambda **k: {n: k.get(n, .02) for n in p["needs"]}
+    t = Talk(**p)
+    step = t.hear(Reading([like(symptoms=1, urgent=.6)]))
+    assert step.act == ["urgent"] and step.say == "person" and not step.ask
+    step = Talk(**p).hear(Reading([like(results=1)], clear=["results"]))
+    assert step.act == ["results"] and step.say == ""
+    assert Talk(**p).hear(Reading([like(symptoms=1)], clear=["symptoms"])).say == "person"
+    assert Talk(**p).hear(Reading([like()])).act == []
+    for name in packs():
+        d = pack(name)
+        assert {*d["to_person"], *d["urgent"]} <= set(d["needs"]) and 5 < len(d["needs"]) < 13
+    assert pack("shop")["needs"] == exam.load()["needs"]
+
+
+def test_someone_fed_up_is_not_asked_again_and_again():
+    def questions(upset):
+        t, n = Talk(NEEDS), 0
+        while t.hear(Reading([rate("refund", "invoice", no=.2)] if n % 2 else [rate("delivery", "invoice", no=.2)], upset=upset)).say != "person":
+            n += 1
+        return n
+    assert questions(True) == 1 < questions(False)
+
+
+def test_note_for_whoever_takes_over():
+    t = Talk(NEEDS)
+    assert t.note() == "Nothing is clear yet."
+    t.hear(Reading([rate("refund", "delivery")]))
+    t.hear(Reading(yes=["refund"], no=["delivery"], upset=True))
+    assert t.note() == "Needs: refund (they said so). They said it is not about: delivery. They are upset with how they were helped."
+
+
+def test_server(tmp_path):
+    import threading
+    import urllib.error
+    import urllib.request
+    from hunchcard.server import Desk, serve
+    seen, file = [], tmp_path / "learned.json"
+
+    def llm(prompt):
+        seen.append(prompt)
+        if "boom" in prompt.split("Last message")[1].split("\n")[0]:
+            raise OSError("no network")
+        yes = '["refund"]' if "asked the person" in prompt else "[]"
+        return '{"parts": [%s], "yes": %s}' % (json.dumps(rate("refund", no=.2) if yes == "[]" else rate(no=1)), yes)
+
+    server = serve(Desk(NEEDS, llm, file=file), port=0, token="secret")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def post(path, body, token="secret", kind="application/json"):
+        r = urllib.request.Request(f"http://127.0.0.1:{server.server_port}{path}", body if isinstance(body, bytes) else json.dumps(body).encode(), {"Authorization": f"Bearer {token}", "Content-Type": kind})
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r, timeout=5) as x:
+                return x.status, json.load(x)
+        except urllib.error.HTTPError as e:
+            return e.code, json.load(e)
+    try:
+        code, one = post("/hear", {"conversation": "a", "message": "it is broken"})
+        assert code == 200 and "refund" in one["ask"] and one["act"] == [] and "You are not sure" in one["guide"]
+        code, two = post("/hear", {"conversation": "a", "message": "yes"})
+        assert two["act"] == ["refund"] and two["note"].startswith("Needs: refund (they said so).")
+        assert post("/hear", {"conversation": "b", "message": "hi"})[1]["attended"] == []  # conversations do not mix
+        assert len(Experience.from_dict(json.loads(file.read_text()))) == 1 and "broken" not in file.read_text()
+        assert post("/end", {"conversation": "a"})[1]["attended"] == ["refund"] and post("/end", {"conversation": "a"})[1]["attended"] == []
+        assert post("/hear", {"conversation": "a", "message": "boom"})[0] == 502
+        assert post("/hear", {"conversation": "a", "message": "x"}, token="other")[0] == 401
+        assert post("/hear", {"conversation": "a", "message": "x"}, kind="text/plain")[0] == 415
+        assert [post("/hear", b)[0] for b in (b"{", [], {"conversation": 3, "message": "x"}, {"conversation": "a"}, {"conversation": "a", "message": "x" * 9000})] == [400] * 5
+        assert post("/other", {"conversation": "a", "message": "x"})[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+    with pytest.raises(ValueError):
+        serve(Desk(NEEDS, llm), host="0.0.0.0", port=0)
+
+
+def test_serve_command(tmp_path, capsys):
+    bad = tmp_path / "needs.json"
+    bad.write_text('{"only": "one"}')
+    assert main(["serve", "--needs", str(bad), "--url", "http://localhost:1/v1", "--model", "m"]) == 1
+    assert main(["serve", "--needs", "shop", "--url", "http://localhost:1/v1", "--model", "m", "--host", "0.0.0.0", "--port", "0"]) == 1

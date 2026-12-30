@@ -23,7 +23,7 @@ def rehearse(ai: Any, messages: list[dict[str, float]], goals: Iterable[str], rn
 
     Returns: everything solved, wrong decisions, questions, messages said, a person was called.
     """
-    goals, queue = set(goals), list(messages)
+    goals, queue, over = set(goals), list(messages), False
     left, wrong, asks, called, turn, told = set(goals), 0, 0, False, Reading([queue.pop(0)]), 1
     for _ in range(60):
         step = ai.hear(turn)
@@ -43,10 +43,11 @@ def rehearse(ai: Any, messages: list[dict[str, float]], goals: Iterable[str], rn
                 yes, no = no, yes
             turn.yes, turn.no = yes, [*no, *(k for k in bad if k not in no and k not in yes)]
         if not turn.yes and not turn.no:
-            if not queue:
+            if over:
                 break
-            turn = Reading([queue.pop(0)])
-            told += 1
+            over = not queue  # when there is nothing left to say, they thank and leave
+            turn = Reading([queue.pop(0)]) if queue else Reading(kind="thanks")
+            told += not over
     return not left, wrong, asks, told, called
 
 

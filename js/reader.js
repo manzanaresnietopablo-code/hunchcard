@@ -21,9 +21,10 @@ Answer only with JSON:
 "yes": only if they are answering the assistant: the needs, among the ones it mentioned, that they confirm. "Both" confirms them all; "the first one" confirms the first. Otherwise [].
 "no": the same with the ones they reject ("neither", "that's not it", "no, better..."). Otherwise [].
 "clear": the needs that the last message asks for in plain words, so that nobody would doubt it ("I want my money back", "let me speak to your boss"). Rate them high in "parts" too. Not hints, not something that could mean two things, and not what they do NOT want. Otherwise [].
+"upset": true only if they are clearly angry or fed up with how they are being helped. Being unhappy with a product is not enough.
 "kind": "thanks", "bye" or "".
 
-{"parts": [{${example}}], "yes": [], "no": [], "clear": [], "kind": ""}` + extra;
+{"parts": [{${example}}], "yes": [], "no": [], "clear": [], "upset": false, "kind": ""}` + extra;
 }
 
 /** Nothing that the model writes is trusted: numbers are limited and names must exist. reply: text or the JSON value. */
@@ -32,7 +33,7 @@ export function turnReading(reply, needs) {
   const num = v => { if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('the model did not return a usable reading'); return Math.min(1, Math.max(.01, v)); };
   if (!Array.isArray(d?.parts) || !d.parts.length) throw new Error('the model did not return a usable reading');
   const known = x => (Array.isArray(x) ? x : []).filter(k => names.includes(k));
-  return { parts: d.parts.slice(0, 3).map(p => Object.fromEntries(names.map(k => [k, num(p?.[k])]))), yes: known(d.yes), no: known(d.no), kind: ['thanks', 'bye'].includes(d.kind) ? d.kind : '', clear: known(d.clear) };
+  return { parts: d.parts.slice(0, 3).map(p => Object.fromEntries(names.map(k => [k, num(p?.[k])]))), yes: known(d.yes), no: known(d.no), kind: ['thanks', 'bye'].includes(d.kind) ? d.kind : '', clear: known(d.clear), upset: d.upset === true };
 }
 
 export class Listener {

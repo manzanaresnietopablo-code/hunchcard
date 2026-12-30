@@ -50,7 +50,7 @@ class Simple:
             if k not in self.done:
                 self.done.append(k)
                 out.act.append(k)
-        if r.parts and _flat(r.parts[0]):
+        if r.kind or r.parts and _flat(r.parts[0]):
             return self.end(out)
         if r.parts:
             move = np.log(list(r.parts[0].values())) * self.w

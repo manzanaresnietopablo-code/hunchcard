@@ -4,7 +4,7 @@
 
 **[Try the demo](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: write as a customer and watch two agents believe, act and ask.
 
-[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.8, experimental
+[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.9, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
 
@@ -44,6 +44,9 @@ step.act, step.ask       # needs to attend now, needs to ask about
 listener.guide(step)     # the same in words, for the model that writes the answer
 ```
 
+- **Start from a ready list of needs:** `Listener(**pack("clinic"), llm=my_model)`. There are six, for a shop, a clinic, a hotel, a phone company, an app, and `talk`, for people telling you about their life: do they want advice, or to be listened to? Change what does not fit yours.
+- **From any other program** (a website, n8n, Make, Zapier): `hunchcard serve --needs shop --url ... --model ...` answers over HTTP. Send a message to `/hear` and it says what to do. See the [guide](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/INTEGRATION.md#from-any-program-over-http).
+- **Some things are for a person.** `to_person` are needs that an AI must not handle, and `urgent` those that cannot wait for a question. Someone who is fed up is not asked again and again. Whoever takes over gets a `note()` with what is known and how sure it is, and none of the words.
 - **Another way to call your model:** instead of `connect`, give it any function that takes a prompt and returns text.
 - **With MCP:** add the command `uvx --with "mcp>=2.4" hunchcard mcp` to your assistant. Its tool `hear` does the same, and the assistant rates the messages itself. This part needs Python 3.11; the rest works from 3.10.
 - **In JavaScript:** [js/reader.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/reader.js) and [js/talk.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/talk.js). Both languages are checked with the same conversations.
@@ -109,17 +112,17 @@ It needs a CSV file with three columns (`conversation`, `text`, `need`) and tell
 | Each message on its own | 0.33 | −0.23 | 0.47 | −0.11 |
 | Adding up every message | 0.15 | 0.25 | 0.35 | 0.64 |
 | Hunchcard, as it comes | 0.53 | 0.17 | 0.24 | 0.59 |
-| **Hunchcard, learning from the answers** (after 300) | **0.70** | **0.40** | **0.64** | **0.84** |
+| **Hunchcard, learning from the answers** (after 300) | **0.69** | **0.42** | **0.63** | **0.84** |
 | **Hunchcard, tuned** with past conversations | **0.72** | **0.42** | **0.77** | **0.87** |
 
 - **It was the best in the four sets,** tuned or after learning, and the differences with tuned rivals are clear (95% margins). The rivals did not learn from the answers.
-- **It learns on its own.** An answer to "is it a refund?" tells it if it was right, and so does a complaint. It started at 0.17 to 0.57 points and reached 0.40 to 0.84 after 300 conversations. If half of its mistakes got no complaint, the result was the same.
-- **AIs can learn from each other.** A new one that started with what three others had learned, in other businesses, did better in its first 30 conversations in the four sets: 0.72 against 0.55 points in ABCD, 0.41 against 0.26 in SGD, 0.60 against 0.47 in MultiWOZ and 0.84 against 0.65 in Taskmaster-2. It was just as good when one of the three lied. They all used the same kind of reader; with different models we do not know yet.
+- **It learns on its own.** An answer to "is it a refund?" tells it if it was right, and so does a complaint. It started at 0.17 to 0.57 points and reached 0.42 to 0.84 after 300 conversations. If half of its mistakes got no complaint, the result was the same.
+- **AIs can learn from each other.** A new one that started with what three others had learned, in other businesses, did better in its first 30 conversations in the four sets: 0.70 against 0.51 points in ABCD, 0.42 against 0.27 in SGD, 0.60 against 0.37 in MultiWOZ and 0.82 against 0.59 in Taskmaster-2. It was just as good when one of the three lied. They all used the same kind of reader; with different models we do not know yet.
 - **Without learning or tuning it asks too much:** one to two questions per customer. Outside ABCD, that made it worse than some tuned rival.
-- **It still misses needs when there are several.** After learning, it solved everything in 79% of SGD and 86% of MultiWOZ. Looking at each message on its own solved more, 85% and 95%, but with about three times more wrong decisions.
+- **It still misses needs when there are several.** After learning, it solved everything in 83% of SGD and 92% of MultiWOZ. It was 79% and 86% before it learned to ask, when people say goodbye, about a need that was only hinted at. That costs more questions, so the points did not change. Looking at each message on its own solved more, 85% and 95%, but with about three times more wrong decisions.
 - **We found a mistake of ours on the way.** After attending a need, it took too long to notice the next one. We fixed it looking only at the development part of the data, and measured once on the rest. The rivals did not get that much attention from us.
 - **What people ask for in plain words goes first.** Someone who tried the demo said "I would like to speak to your boss" and it asked again about the shoes, because of the older messages. It has its own place in the reading now. These data do not mark such requests, so this is only tested in the exam and in the simulation.
-- **A million invented situations** look for mistakes in the rules: people who ignore the question, change their mind or keep quiet when it is wrong, and readers from very good to very bad (`experiments/a_million.mjs`). Version 0.7 ignored a clear request 312,301 times and asked about something already attended 294,619 times. This one, never as it comes; learning, it missed 211 clear requests. In exchange it made slightly more wrong decisions, 5.4 against 4.8 per 100. It compares versions, and says nothing about real people.
+- **A million invented situations** look for mistakes in the rules: people who ignore the question, change their mind or keep quiet when it is wrong, and readers from very good to very bad (`experiments/a_million.mjs`). Version 0.7 ignored a clear request 310,388 times and asked about something already attended 297,221 times. This one, never as it comes; learning, it missed 186 clear requests. In exchange it made slightly more wrong decisions, 5.5 against 4.9 per 100. It compares versions, and says nothing about real people.
 - An assistant that acts on its first impression, and never asks, made 0.6 to 5.6 wrong decisions per customer.
 
 **One handoff.** One agent reads the first half of a customer's messages and another reads the second half. 3,000 conversations from [ABCD](https://github.com/asappresearch/abcd), always tested on ones the reader had not seen (`experiments/handoff.py`).

@@ -82,3 +82,12 @@ test('a model alone can take the exam too', async () => {
   const r = await converse(c, new Alone(NEEDS, async p => { assert.ok(p.includes('the bill') && !p.includes('{needs}')); return replies.shift(); }));
   assert.deepEqual([r.result, r.questions, r.wrong, r.turns], ['solved', 1, 0, 2]);
 });
+test('every place has names for its needs, and packs.json is up to date', async () => {
+  const { packs } = await import('./export.mjs'), { NAMES, PLACES } = await import('./situations.js'), all = JSON.parse(packs);
+  assert.equal(readFileSync(new URL('./packs.json', import.meta.url), 'utf8'), packs, 'run: node demo/export.mjs');
+  for (const l of ['es', 'en']) {
+    assert.deepEqual(Object.keys(PLACES[l]), Object.keys(all));
+    for (const [k, v] of Object.entries(NAMES[l])) assert.deepEqual(Object.keys(v), Object.keys(all[k].needs));
+  }
+  assert.deepEqual(all.shop.needs, NEEDS);
+});

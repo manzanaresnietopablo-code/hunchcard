@@ -1,6 +1,16 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.8.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.9.0, which reads and writes cards 0.2.
+
+## 0.9.0
+
+- **It misses fewer needs.** Three out of four needs that were missed had been taken for more of the same. Now the hint is kept, and when the person says goodbye it asks about it: "before you go, did you also need...?" Only with `Experience`, which learns if those hints are worth anything. After learning, it solves everything in 83% of SGD instead of 79%, and in 92% of MultiWOZ instead of 86%. It costs more questions, so the points stay the same.
+- **It knows when something is for a person.** `to_person`, `urgent`, and fewer questions for someone who is fed up. `note()` tells whoever takes over what is known.
+- **`hunchcard serve`** answers over HTTP, for programs in any language.
+- **Ready lists of needs** with `pack`: shop, clinic, hotel, phone company, app, and `talk`, for people telling you about their life. An AI wrote them; read them before using them.
+- `Experience` counted some questions that had not been asked in the end as if they had been right. Fixed.
+- The demo can be a shop, a clinic, a hotel, a phone company, an app or a chat about your life, when Claude reads.
+- In JavaScript, everything except the server, the note and the lists. The format of the card does not change.
 
 ## 0.8.0
 

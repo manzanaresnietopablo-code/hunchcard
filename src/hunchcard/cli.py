@@ -35,20 +35,55 @@ def exam(argv: list[str]) -> int:
     return int(all(r.error for rs in results.values() for r in rs))
 
 
+def serve(argv: list[str]) -> int:
+    import json
+    from .packs import pack, packs
+    from .reader import connect
+    from .server import Desk, serve as start
+    p = argparse.ArgumentParser(prog="hunchcard serve", description="Hunchcard over HTTP, for programs in any language: POST /hear with a conversation and a message.")
+    p.add_argument("--needs", required=True, help=f"one of {', '.join(packs())}, or a JSON file with your own: a name and what it means")
+    p.add_argument("--url", required=True, help="a service with /chat/completions, up to there: https://example.com/v1")
+    p.add_argument("--model", required=True)
+    p.add_argument("--key-env", default="AI_KEY", help="the environment variable with your key (AI_KEY). Never write the key in the command")
+    p.add_argument("--host", default="127.0.0.1", help="outside this computer it needs a token in the environment variable HUNCHCARD_TOKEN")
+    p.add_argument("--port", type=int, default=8080)
+    p.add_argument("--experience", type=Path, help="a file to keep what it learns from the answers. Only numbers")
+    a = p.parse_args(argv)
+    try:
+        chosen = pack(a.needs) if a.needs in packs() else json.loads(Path(a.needs).read_text(encoding="utf-8"))
+        if "needs" not in chosen or not isinstance(chosen["needs"], dict):
+            chosen = {"needs": chosen, "to_person": []}
+        desk = Desk(chosen["needs"], connect(a.url, a.model, os.environ.get(a.key_env)), file=a.experience, to_person=chosen.get("to_person", []), urgent=chosen.get("urgent", []))
+        desk._find("check")  # fails now, and not with the first customer, if the needs are wrong
+        desk.talks.clear()
+        server = start(desk, a.host, a.port, os.environ.get("HUNCHCARD_TOKEN"))
+    except (OSError, ValueError, AttributeError, TypeError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(f"Listening on http://{a.host}:{a.port}. Stop it with Ctrl+C")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv == ["mcp"]:
         try:
-            from .mcp_server import main as serve
+            from .mcp_server import main as start
         except ImportError:
             print('The MCP server needs Python 3.11 and: pip install "hunchcard[mcp]"', file=sys.stderr)
             return 1
-        serve()
+        start()
         return 0
+    if argv[:1] == ["serve"]:
+        return serve(argv[1:])
     if argv[:1] == ["exam"]:
         return exam(argv[1:])
     p = argparse.ArgumentParser(prog="hunchcard", description="Check a card and show what it says.")
-    p.add_argument("card", type=Path, help='a card in JSON, "mcp" to start the MCP server, or "exam" to test an AI')
+    p.add_argument("card", type=Path, help='a card in JSON, "mcp" to start the MCP server, or "serve" for HTTP, or "exam" to test an AI')
     a = p.parse_args(argv)
     try:
         card = Card.from_json(a.card.read_text(encoding="utf-8"))

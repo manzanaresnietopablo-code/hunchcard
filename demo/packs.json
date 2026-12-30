@@ -1,0 +1,114 @@
+{
+ "shop": {
+  "about": "an online or physical shop",
+  "to_person": [],
+  "urgent": [],
+  "needs": {
+   "cancel": "stop an order, a purchase or a subscription because they no longer want it",
+   "change": "get another size, colour, model or quantity instead of what they ordered or received",
+   "address": "correct or change where an order is delivered",
+   "refund": "return a product or get their money back, also when it is broken or they do not like it",
+   "delivery": "know where an order is, when it arrives, or say that it has not arrived",
+   "payment": "something about paying or a charge: charged twice, too much, card rejected",
+   "invoice": "get or correct an invoice, a receipt or a proof of purchase",
+   "complaint": "lodge a complaint, or report how the staff treated them. Being annoyed is NOT enough",
+   "human": "talk to a person: an employee, a manager or the boss",
+   "other": "anything else: opening hours, stock, warranty, their account, jobs, or things a shop does not deal with"
+  }
+ },
+ "clinic": {
+  "about": "the reception of a clinic, a dentist or a vet. It never gives medical advice",
+  "to_person": [
+   "symptoms",
+   "human"
+  ],
+  "urgent": [
+   "urgent"
+  ],
+  "needs": {
+   "urgent": "something that may be an emergency now: chest pain, trouble breathing, heavy bleeding, a serious accident, an overdose, thoughts of harming themselves. If in doubt, rate it high",
+   "book": "get a new appointment",
+   "move": "change the day or time of an appointment they already have",
+   "cancel": "cancel an appointment",
+   "symptoms": "ask about symptoms, a treatment, a medicine or a dose. It is for a professional to answer",
+   "results": "get test results or a medical report, or know if they are ready",
+   "paper": "a prescription, a sick note, a certificate or proof of attendance",
+   "price": "prices, insurance, payments or invoices",
+   "human": "talk to a person",
+   "other": "anything else: opening hours, how to get there, which specialists there are"
+  }
+ },
+ "hotel": {
+  "about": "a hotel or holiday rental",
+  "to_person": [
+   "problem",
+   "human"
+  ],
+  "urgent": [],
+  "needs": {
+   "book": "book a room or ask if there is one free and how much it costs",
+   "change": "change the dates, the room or the people of a booking they have",
+   "cancel": "cancel a booking, or know if they get their money back",
+   "arrival": "check-in, check-out, arriving late, leaving luggage, or how to get in",
+   "services": "breakfast, parking, wifi, pool, pets, a cot, or what there is nearby",
+   "problem": "something is wrong during the stay: noise, dirt, no hot water, something broken or lost",
+   "payment": "a charge, a deposit or an invoice",
+   "human": "talk to a person",
+   "other": "anything else"
+  }
+ },
+ "telecom": {
+  "about": "a phone or internet company",
+  "to_person": [
+   "human"
+  ],
+  "urgent": [],
+  "needs": {
+   "fault": "something does not work: no internet, it is slow, no signal, the router or the television fails",
+   "bill": "a bill that is higher, a charge they do not recognise, or paying",
+   "plan": "change their plan, get more data or ask for a better price",
+   "leave": "cancel the contract or move to another company",
+   "join": "become a customer or get a new line",
+   "phone": "a phone they bought or want: delivery, repair, unlocking, lost or stolen",
+   "abroad": "use the phone in another country",
+   "details": "change their address, account number or holder",
+   "human": "talk to a person",
+   "other": "anything else"
+  }
+ },
+ "software": {
+  "about": "the support of an app or an online service",
+  "to_person": [
+   "security",
+   "human"
+  ],
+  "urgent": [],
+  "needs": {
+   "access": "cannot get into their account: password, code, email",
+   "bug": "something fails, gives an error or does not do what it should",
+   "howto": "learn how to do something that the product can do",
+   "missing": "ask for something that the product does not do yet",
+   "billing": "a charge, an invoice, a change of plan or a refund",
+   "leave": "close the account, cancel the subscription or delete their data",
+   "security": "someone got into their account, data was leaked, or they received something suspicious",
+   "human": "talk to a person",
+   "other": "anything else"
+  }
+ },
+ "talk": {
+  "about": "someone telling you something about their life. It is about what they want from you, not about what they feel",
+  "to_person": [],
+  "urgent": [
+   "danger"
+  ],
+  "needs": {
+   "danger": "they or someone else may be at risk: hurting themselves, suicide, violence, abuse, an emergency. If in doubt, rate it high",
+   "listen": "be listened to: they are telling how something was or how they feel, and do not ask for a solution",
+   "advice": "know what you would do, get options or an opinion about what to do",
+   "facts": "a fact, an explanation or information",
+   "do": "have you do something: write, calculate, plan, look for something",
+   "celebrate": "share something good",
+   "alone": "stop talking about it, change the subject or be left alone"
+  }
+ }
+}

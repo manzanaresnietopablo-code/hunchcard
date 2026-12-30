@@ -7,8 +7,8 @@ const HOUR = 36e5;
 
 export class Talk extends Core {
   /** reader: how much to trust whoever reads the messages (0.7 for an agent of yours that nobody has measured). */
-  constructor(needs, { reader = .7 } = {}) {
-    super(needs, { by: 'ai-1', trust: trust({ known: ['ai-1', 'ai-2'], weights: { 'ai-1': reader, 'ai-2': reader } }) });
+  constructor(needs, { reader = .7, toPerson, urgent } = {}) {
+    super(needs, { by: 'ai-1', toPerson, urgent, trust: trust({ known: ['ai-1', 'ai-2'], weights: { 'ai-1': reader, 'ai-2': reader } }) });
     this.mood = { topic: 'emotion', prior: { calm: .55, upset: .15, worried: .15, happy: .15 }, evidence: [], stated: null, stated_at: null, stated_by: null, expires: new Date(Date.now() + HOUR).toISOString() };
   }
   get who() { return +this.by.slice(3); }

@@ -17,7 +17,7 @@ from .reader import guide
 from .talk import Reading, Talk, step_dict
 from .trust import Trust
 
-server = MCPServer("hunchcard", version="0.8.0", instructions=(
+server = MCPServer("hunchcard", version="0.9.0", instructions=(
     "Use these tools when you infer something about a person or receive someone else's inference. "
     "Treat every belief as a guess, ask when the decision says so, and let the person correct it. "
     "Do not create cards to score, rank, watch or diagnose people."))
@@ -85,7 +85,7 @@ def card_to_share(card: dict, include_notes: bool = True) -> dict[str, Any]:
 
 @server.tool()
 def hear(needs: dict[str, str], parts: list[dict[str, float]], confirmed: list[str] | None = None, rejected: list[str] | None = None,
-         asked_for: list[str] | None = None, kind: str = "", state: dict | None = None, harm: float = 3) -> dict[str, Any]:
+         asked_for: list[str] | None = None, upset: bool = False, kind: str = "", state: dict | None = None, harm: float = 3, to_person: list[str] | None = None, urgent: list[str] | None = None) -> dict[str, Any]:
     """Call this after EVERY message of a person you are helping, BEFORE you answer. It says whether to act, ask or listen.
 
     needs: what they may need, always the same during the conversation: {"refund": "return a product or get money back", ...}.
@@ -94,15 +94,17 @@ def hear(needs: dict[str, str], parts: list[dict[str, float]], confirmed: list[s
     If the message says nothing about the need (a greeting, "both"), give all of them 0.5.
     confirmed, rejected: only if they are answering your last question or correcting you: the needs that they confirm or reject.
     asked_for: the needs that the message asks for in plain words, so that nobody would doubt it ("let me speak to your boss"). Not hints.
+    upset: true only if they are clearly angry or fed up with how they are being helped.
     kind: "thanks" or "bye" if the message is that. state: what this tool returned last time; leave it out in the first message.
     harm: how many times worse attending the wrong thing is than getting it right is good.
+    to_person: in the first message, the needs that must always go to a person. urgent: those that cannot wait for a question, such as an emergency.
     Do what `guide` says, in your own words. Keep `state` and send it back unchanged.
     """
-    t = Talk.from_dict(state) if state else Talk(needs, harm=harm)
+    t = Talk.from_dict(state) if state else Talk(needs, harm=harm, to_person=to_person or [], urgent=urgent or [])
     if set(t.needs) != set(needs):
         raise ValueError("the needs must be the same during the whole conversation")
-    step = t.hear(Reading([{k: min(1.0, max(.01, float(v))) for k, v in p.items()} for p in parts[:3]], confirmed or [], rejected or [], kind, asked_for or []))
-    return {"guide": guide(step, needs), "step": step_dict(step), "attended": t.done, "state": t.to_dict()}
+    step = t.hear(Reading([{k: min(1.0, max(.01, float(v))) for k, v in p.items()} for p in parts[:3]], confirmed or [], rejected or [], kind, asked_for or [], upset))
+    return {"guide": guide(step, needs), "step": step_dict(step), "attended": t.done, "note_for_a_person": t.note(), "state": t.to_dict()}
 
 
 @server.tool()

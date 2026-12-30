@@ -55,9 +55,10 @@ Answer only with JSON:
 "yes": only if they are answering the assistant: the needs, among the ones it mentioned, that they confirm. "Both" confirms them all; "the first one" confirms the first. Otherwise [].
 "no": the same with the ones they reject ("neither", "that's not it", "no, better..."). Otherwise [].
 "clear": the needs that the last message asks for in plain words, so that nobody would doubt it ("I want my money back", "let me speak to your boss"). Rate them high in "parts" too. Not hints, not something that could mean two things, and not what they do NOT want. Otherwise [].
+"upset": true only if they are clearly angry or fed up with how they are being helped. Being unhappy with a product is not enough.
 "kind": "thanks", "bye" or "".
 
-{{"parts": [{{{example}}}], "yes": [], "no": [], "clear": [], "kind": ""}}"""
+{{"parts": [{{{example}}}], "yes": [], "no": [], "clear": [], "upset": false, "kind": ""}}"""
 
 
 def turn_prompt(message: str, needs: dict[str, str], last: dict[str, list[str]], before: list[str] = ()) -> str:
@@ -79,7 +80,7 @@ def turn_reading(reply: str, needs: dict[str, str]) -> Reading:
     except (ValueError, KeyError, TypeError, AttributeError) as e:
         raise CardError(f"the model did not return a usable reading: {e}") from None
     kind = d.get("kind")
-    return Reading([{k: min(1.0, max(.01, v)) for k, v in p.items()} for p in parts], yes, no, kind if kind in KINDS else "", clear)
+    return Reading([{k: min(1.0, max(.01, v)) for k, v in p.items()} for p in parts], yes, no, kind if kind in KINDS else "", clear, d.get("upset") is True)
 
 
 class Listener:
@@ -96,16 +97,26 @@ class Listener:
         self.needs, self.llm, self.talk, self.before = dict(needs), llm, Talk(needs, **options), []
 
     def hear(self, message: str) -> Step:
+        return self.take(message, self.read(message))
+
+    def read(self, message: str) -> Reading:
+        """What the model sees in the message. Nothing changes yet."""
         prompt = turn_prompt(message, self.needs, self.talk.last, self.before[-3:])
         try:
-            reading = turn_reading(self.llm(prompt), self.needs)
+            return turn_reading(self.llm(prompt), self.needs)
         except CardError:  # models slip now and then: one more chance
-            reading = turn_reading(self.llm(prompt), self.needs)
+            return turn_reading(self.llm(prompt), self.needs)
+
+    def take(self, message: str, reading: Reading) -> Step:
         self.before.append(message)
         return self.talk.hear(reading)
 
     def guide(self, step: Step) -> str:
         return guide(step, self.needs)
+
+    def note(self) -> str:
+        """For whoever takes over: what is known, how sure it is, and nothing of what was said."""
+        return self.talk.note()
 
 
 def guide(step: Step, needs: dict[str, str]) -> str:
@@ -113,10 +124,12 @@ def guide(step: Step, needs: dict[str, str]) -> str:
     name = lambda ks, w="and": f" {w} ".join(f'"{k}" ({needs[k]})' for k in ks)
     says = {"more": "You do not know yet what they need. Ask them to tell you a little more, without offering guesses.",
             "reword": "You did not understand their answer. Say so and ask them to put it in other words. Do not repeat the question.",
-            "person": "You are stuck. Say that a person will help them, and pass on what you know so that they do not have to start again.",
+            "person": "Say that a person will help them with this now, and pass on what you know so that they do not have to start again.",
             "thanks": "They thanked you. Answer briefly and ask if they need anything else.", "bye": "They are leaving. Say goodbye briefly.",
             "ok": "Nothing new to do. Ask if they need anything else."}
     lines = []
+    if step.upset:
+        lines.append("They are upset. Acknowledge it in a few words, without excuses, before anything else.")
     if step.undo:
         lines.append(f"You were wrong about {name(step.undo)}. Say sorry briefly and take it back.")
     if step.act:

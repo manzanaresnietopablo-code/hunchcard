@@ -48,14 +48,14 @@ MultiWOZ, points as it comes: 0.24
 
 Learning from the answers, points per customer. Ten random orders of up to 1,000 conversations
                      without     first 100    100 to 300     after 300   solved  wrong per 100  questions   half of the mistakes get no complaint
-ABCD              0.52 ±0.01    0.59 ±0.05    0.64 ±0.04    0.70 ±0.02    99.4%            3.7       0.60   0.70 ±0.02, 3.8 wrong
-SGD               0.17 ±0.01    0.30 ±0.06    0.38 ±0.04    0.40 ±0.02    79.0%            3.4       0.94   0.41 ±0.02, 3.6 wrong
-MultiWOZ          0.24 ±0.01    0.54 ±0.04    0.62 ±0.03    0.64 ±0.01    86.0%            1.8       0.56   0.65 ±0.01, 1.6 wrong
-Taskmaster-2      0.57 ±0.01    0.73 ±0.04    0.80 ±0.03    0.84 ±0.01    99.9%            2.0       0.32   0.86 ±0.01, 1.8 wrong
+ABCD              0.52 ±0.01    0.58 ±0.05    0.61 ±0.04    0.69 ±0.02    99.2%            3.6       0.65   0.71 ±0.02, 3.7 wrong
+SGD               0.17 ±0.01    0.30 ±0.05    0.41 ±0.03    0.42 ±0.02    83.1%            3.4       1.04   0.41 ±0.02, 3.9 wrong
+MultiWOZ          0.24 ±0.01    0.45 ±0.05    0.61 ±0.03    0.63 ±0.02    91.6%            2.1       0.75   0.64 ±0.01, 2.0 wrong
+Taskmaster-2      0.57 ±0.01    0.71 ±0.05    0.78 ±0.03    0.84 ±0.01    99.9%            1.9       0.33   0.85 ±0.01, 1.8 wrong
 
 The first 30 conversations of a new AI, points per customer. 40 draws. The others learned in the other three sets
                   from nothing   with the others  one of them lies
-ABCD                0.55 ±0.05        0.72 ±0.05        0.70 ±0.05
-SGD                 0.26 ±0.04        0.41 ±0.05        0.41 ±0.05
-MultiWOZ            0.47 ±0.03        0.60 ±0.03        0.63 ±0.03
-Taskmaster-2        0.65 ±0.04        0.84 ±0.03        0.83 ±0.03
+ABCD                0.51 ±0.05        0.70 ±0.05        0.70 ±0.04
+SGD                 0.27 ±0.05        0.42 ±0.05        0.43 ±0.04
+MultiWOZ            0.37 ±0.05        0.60 ±0.03        0.61 ±0.04
+Taskmaster-2        0.59 ±0.04        0.82 ±0.03        0.82 ±0.03

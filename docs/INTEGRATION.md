@@ -24,13 +24,44 @@ step = listener.hear(text)
 - **Good definitions matter.** `NEEDS` is a dictionary with a short name and what it means. Say what does not count too: "lodge a complaint; being annoyed is not enough". Add one for anything else.
 - **Between two messages,** keep `listener.talk.to_dict()` and `listener.before`, and load the first with `Talk.from_dict`. That state is yours; to hand over, use `listener.talk.card(...)`.
 - **Without a language model,** use `Talk` alone and give it a `Reading` from your own classifier. In JavaScript it is the same: `js/talk.js` and `js/reader.js`.
-- **Let it learn.** Make one `Experience` for each model and pass it to every `Listener`. It learns from each answer and each complaint, and needs no labels. Keep `experience.to_dict()` between sessions; it only has counts. If several of your assistants use the same model, `merge` what they learned: each one is counted once, however many times you merge. Only merge from AIs that you trust.
+- **Let it learn.** Make one `Experience` for each model and pass it to every `Listener`. It learns from each answer and each complaint, and needs no labels. With it, when someone says goodbye it also asks about a need that was only hinted at. Keep `experience.to_dict()` between sessions; it only has counts. If several of your assistants use the same model, `merge` what they learned: each one is counted once, however many times you merge. Only merge from AIs that you trust.
 - **Or tune it** with past conversations, if you have them labelled, read by the same model. In our tests 30 were enough, and it made a big difference:
 
 ```python
 settings = tune(cases, usual={"refund": 30, "delivery": 70})   # cases: [(readings of each message, what they needed)]
 listener = Listener(NEEDS, my_model, **settings)
 ```
+
+### When to call a person
+
+```python
+listener = Listener(NEEDS, my_model, to_person=["legal threat"], urgent=["emergency"])
+if step.say == "person":
+    hand_over(listener.note())   # "Needs: refund (they said so). They said it is not about: delivery."
+```
+
+- `to_person`: when one of these is clear, a person takes over. `urgent`: the same as soon as a message may be about it, without asking. Expect false alarms there; that is the price of not missing one.
+- It also calls a person when it is stuck, and sooner if they are fed up. A [field experiment at Taobao](https://tuck.dartmouth.edu/news/articles/even-with-humans-in-the-loop-agentic-ai-systems-struggle) found that people who took over once the customer was already frustrated could rarely fix it. We have no data of our own on this rule.
+- **It is not a safety system.** It depends on your model noticing. For health or people at risk, add your own checks, and always show how to reach a person and the emergency number.
+
+### From any program, over HTTP
+
+```bash
+pip install hunchcard
+export AI_KEY=...
+hunchcard serve --needs shop --url https://example.com/v1 --model name-of-your-model --experience learned.json
+```
+
+```bash
+curl http://127.0.0.1:8080/hear -H "Content-Type: application/json" \
+  -d '{"conversation": "chat-7", "message": "three weeks and still nothing here"}'
+```
+
+The answer has `act`, `ask`, `say`, `attended`, a `guide` in words to add to the instructions of the model that writes, and a `note` for a person. When the conversation ends, `POST /end` with its id returns the last note and forgets it. It also forgets after an hour without messages.
+
+- `--needs` takes one of the ready lists or a JSON file: `{"needs": {"name": "what it means"}, "to_person": [], "urgent": []}`.
+- It only listens on your own computer. To open it, use `--host`, set `HUNCHCARD_TOKEN`, send it as `Authorization: Bearer ...`, and put HTTPS in front.
+- Conversations are kept in memory, so use a single process. The messages go to the model that you choose, and nowhere else.
 
 The rest of this guide is for working with cards yourself. You need three things: a list of hypotheses, a way to rate messages, and a list of agents you trust.
 

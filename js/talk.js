@@ -1,15 +1,15 @@
 // What to do after each message of a person: act, ask, listen or call someone. The same as src/hunchcard/talk.py.
 import { belief, decide, observe, trust } from './hunchcard.js';
 
-const DAY = 864e5, ELSE = .25, STAY = .85, rank = b => Object.entries(b).sort((x, y) => y[1] - x[1]), top = like => rank(like)[0][0];
+const DAY = 864e5, ELSE = .25, HINT = .4, STAY = .85, rank = b => Object.entries(b).sort((x, y) => y[1] - x[1]), top = like => rank(like)[0][0];
 const flat = like => { const v = Object.values(like); return Math.min(...v) > .35 * Math.max(...v); };
 
 export class Talk {
-  /** needs: names of what the person may need. trust: how much to believe whoever reads the messages, as `by`. usual: how often people need each thing, if you know it. experience: an Experience, shared by all your conversations. */
-  constructor(needs, { by = 'agent', channel = '', trust: t = trust({ known: [by] }), usual, harm = 3, atLeast, experience = null } = {}) {
+  /** needs: names of what the person may need. trust: how much to believe whoever reads the messages, as `by`. usual: how often people need each thing, if you know it. experience: an Experience, shared by all your conversations. toPerson: needs that always go to a person. urgent: the same, as soon as a message may be about it, without asking first. */
+  constructor(needs, { by = 'agent', channel = '', trust: t = trust({ known: [by] }), usual, harm = 3, atLeast, experience = null, toPerson = [], urgent = [] } = {}) {
     this.needs = [...new Set(needs)];
     if (this.needs.length < 2) throw new Error('a conversation needs at least two things that the person may need');
-    Object.assign(this, { by, channel, trust: t, bar: atLeast ?? decide(1, { harm }).needed, waiting: [], closed: [], done: [], last: {}, tries: 0, blanks: 0, n: 0, experience, bet: [] });
+    Object.assign(this, { by, channel, trust: t, bar: atLeast ?? decide(1, { harm }).needed, waiting: [], closed: [], done: [], last: {}, tries: 0, blanks: 0, n: 0, experience, bet: [], denied: [], hints: {}, upset: 0, toPerson: this.needs.filter(k => toPerson.includes(k) || urgent.includes(k)), urgent: this.needs.filter(k => urgent.includes(k)) });
     const w = this.needs.map(k => usual ? usual[k] : 1), sum = w.reduce((a, b) => a + b, 0);
     if (!w.every(v => v > 0 && Number.isFinite(v))) throw new Error('`usual` must give every need a number above 0');
     this.usual = Object.fromEntries(this.needs.map((k, i) => [k, w[i] / sum]));
@@ -29,9 +29,9 @@ export class Talk {
    * Returns { act, ask, undo, again, say }: needs to attend now, one or two to offer, mistakes to take back, more about one
    * already attended, and 'more', 'reword', 'person', 'thanks', 'bye', 'ok' or ''.
    */
-  hear({ parts = [], yes = [], no = [], kind = '', clear = [] }) {
+  hear({ parts = [], yes = [], no = [], kind = '', clear = [], upset = false }) {
     for (const p of parts) if (Object.keys(p).length !== this.needs.length || this.needs.some(k => !(p[k] >= .01 && p[k] <= 1))) throw new Error('each part must rate every need from 0.01 to 1, and nothing else');
-    const n = ++this.n, id = this.channel ? `${this.channel}:${n}` : `m${n}`, out = { act: [], ask: [], undo: [], again: null, say: '' }, { asked = [], told = [] } = this.last;
+    const n = ++this.n, id = this.channel ? `${this.channel}:${n}` : `m${n}`, out = { act: [], ask: [], undo: [], again: null, say: '', upset: !!upset }, { asked = [], told = [] } = this.last;
     // a yes or a no only counts for what was asked or said: a careless reader must not put words in anyone's mouth
     const said = new Set([...asked, ...told]);
     no = [...new Set(no)].filter(k => said.has(k)); yes = [...new Set(yes)].filter(k => said.has(k) && !no.includes(k));
@@ -43,6 +43,7 @@ export class Talk {
     }
     this.bet = [];
     const before = this.done.length > 0;
+    this.upset += +!!upset;
 
     // the person's word goes first
     for (const k of no) if (told.includes(k) && this.done.includes(k)) {
@@ -51,6 +52,7 @@ export class Talk {
       this.closed = this.closed.filter(c => !old.includes(c));
       this.claim = old.length && old.at(-1).stated === null ? old.at(-1) : this.fresh(); // the rest of what it knew still counts
     }
+    for (const k of no) if (!this.denied.includes(k)) this.denied.push(k);
     if (no.length) this.add(this.claim, id + '-no', Object.fromEntries(this.needs.map(k => [k, no.includes(k) ? .01 : 1])), 'the person said no');
     const settle = k => { if (this.done.includes(k)) out.again ??= k; else { this.done.push(k); out.act.push(k); } };
     for (const k of yes) {
@@ -60,16 +62,17 @@ export class Talk {
 
     // then, what they ask for in plain words: older hints must not bury it
     const plain = new Set(), unsure = [];
-    for (const k of new Set(clear)) {
+    const alarm = this.urgent.filter(k => !this.denied.includes(k) && parts.some(p => p[k] >= .5 && !flat(p)));
+    for (const k of new Set([...alarm, ...clear])) {
       const part = parts.find(p => p[k] >= .5);
       if (!part || yes.includes(k) || no.includes(k)) continue; // the reader contradicts itself, or this is already settled
       plain.add(part);
       const c = this.fresh(), known = Object.fromEntries(this.rank())[k] ?? 0;
       this.add(c, id, part);
       if (this.done.includes(k)) settle(k);
-      else if ((this.experience?.sureClear() ?? .95) >= this.bar - 1e-9) {
+      else if (alarm.includes(k) || (this.experience?.sureClear() ?? .95) >= this.bar - 1e-9) {
         Object.assign(c, { stated: k, stated_at: new Date().toISOString(), stated_by: this.by });
-        settle(k); this.closed.push(c); this.bet.push([k, null, before]);
+        settle(k); this.closed.push(c); if (!alarm.includes(k)) this.bet.push([k, null, before]);
         if (!this.claim.evidence.length || known >= .12) this.claim = this.fresh(k); // it settles the doubt there was
       } else {
         unsure.push(k); this.bet.push([k, null, before]);
@@ -111,14 +114,26 @@ export class Talk {
       const options = left.filter(([, p], i) => p >= (i ? .12 : least)).slice(0, 2).map(x => x[0]); // never three: "both" would be a riddle
       if (options.length) { out.ask = options; this.bet.push([options[0], left[0][1], before]); } else out.again ??= ranked[0][0];
     }
+    // taken for more of the same, but the message on its own says something else. It often comes up again by itself, so it is
+    // only asked about when they are leaving: "before you go, did you also need...?" And only with experience, which learns if these hints are worth anything
+    if (before && news.length) {
+      const x = top(news[0]), p = news[0][x] * this.usual[x] / this.needs.reduce((a, k) => a + news[0][k] * this.usual[k], 0);
+      this.hints[x] = Math.max(this.hints[x] ?? 0, p);
+    }
+    if (this.experience && kind && !(out.act.length || out.ask.length || out.undo.length || no.length)) {
+      const missed = Object.entries(this.hints).filter(([k]) => !this.done.includes(k) && !this.denied.includes(k)).map(([k, p]) => [this.experience.sure(p, 2), k, p]).sort((x, y) => y[0] - x[0] || (x[1] < y[1] ? 1 : -1))[0];
+      if (missed && missed[0] >= HINT) { out.ask = [missed[1]]; this.claim = this.fresh(); this.bet.push([missed[1], missed[2], 2]); }
+    }
     const [a, b, c] = this.claim.evidence.slice(-3).map(e => top(e.likelihood));
     if (out.again && news.length && !out.act.length && !out.ask.length && c && a === b && b === c && !this.done.includes(a)) { out.again = null; out.ask = [a]; } // three times in a row it sounded like something else
     if (out.act.length) this.tries = 0;
     if (news.length || plain.size) this.blanks = 0;
     if (out.ask.length) {
       if (!out.act.length) this.tries++;
-      if (this.tries > 3) { out.ask = []; out.say = 'person'; } else if (asked.length === out.ask.length && out.ask.every(k => asked.includes(k)) && !news.length && !plain.size) { out.ask = []; out.say = 'reword'; }
-    } else if (!out.act.length && !out.again) out.say = kind || (this.done.length && !out.undo.length ? 'ok' : ++this.blanks > 4 ? 'person' : 'more');
+      if (this.tries > (this.upset ? 1 : 3)) { out.ask = []; out.say = 'person'; } else if (asked.length === out.ask.length && out.ask.every(k => asked.includes(k)) && !news.length && !plain.size) { out.ask = []; out.say = 'reword'; }
+    } else if (!out.act.length && !out.again) out.say = kind || (this.done.length && !out.undo.length ? 'ok' : ++this.blanks > (this.upset ? 1 : 4) ? 'person' : 'more');
+    if (out.act.some(k => this.toPerson.includes(k))) { out.ask = []; out.say = 'person'; }
+    this.bet = this.bet.filter(([k]) => out.ask.includes(k) || out.act.includes(k)); // what was not said in the end cannot be settled
     this.last = out.ask.length ? { asked: out.ask, told: out.act } : out.act.length ? { told: out.act } : out.say === 'reword' ? { asked } : { told };
     return out;
   }

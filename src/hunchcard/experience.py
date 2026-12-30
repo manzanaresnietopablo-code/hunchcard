@@ -46,8 +46,8 @@ def _fit(seen: dict[tuple[int, int], list[int]], start: tuple[float, ...]) -> tu
     for _ in range(12):
         g = [(m - x) / s ** 2 for x, m, s in zip(w, start, SPREAD)]
         h = [[1 / SPREAD[i] ** 2 if i == j else 0.0 for j in range(3)] for i in range(3)]
-        for (z, later), (right, n) in seen.items():
-            x = (1.0, z / 5, float(later))
+        for (z, kind), (right, n) in seen.items():
+            x = (1.0, z / 5, float(kind == 1))
             p = 1 / (1 + math.exp(-max(-30.0, min(30.0, sum(a * b for a, b in zip(w, x))))))
             for i in range(3):
                 g[i] += x[i] * (right - n * p)
@@ -61,6 +61,10 @@ def _fit(seen: dict[tuple[int, int], list[int]], start: tuple[float, ...]) -> tu
     return w[0], max(0.0, w[1]), w[2]  # more confidence never means less
 
 
+def _only(seen: dict, new: bool) -> dict:
+    return {k: v for k, v in seen.items() if (k[1] == 2) == new}
+
+
 def _size(seen: dict, clear: list[int]) -> int:
     return clear[1] + sum(n for _, n in seen.values())
 
@@ -69,7 +73,7 @@ class Experience:
     def __init__(self, by: str | None = None):
         """`by`: a name for this AI that no other one uses. Without it, one is made up."""
         self.by = by or uuid.uuid4().hex
-        self.seen: dict[tuple[int, int], list[int]] = {}  # (confidence in steps, something was attended before): times right, times
+        self.seen: dict[tuple[int, int], list[int]] = {}  # (confidence in steps, kind): times right, times
         self.clear = [0, 0]  # the same for what people ask for in plain words
         self.others: dict[str, tuple[dict, list[int]]] = {}  # what other AIs have seen, each one apart
         self._update()
@@ -77,20 +81,25 @@ class Experience:
     def __len__(self) -> int:
         return _size(self.seen, self.clear)
 
-    def note(self, confidence: float, right: bool, later: bool = False) -> None:
-        """A hunch turned out to be right or wrong. `later`: something had already been attended in that conversation."""
-        c = self.seen.setdefault((math.floor(5 * _logit(confidence) + .5), int(later)), [0, 0])
+    def note(self, confidence: float, right: bool, kind: int = 0) -> None:
+        """A hunch turned out to be right or wrong. `kind`: 0, the first need of a conversation. 1, when something had already been
+        attended. 2, a message that on its own pointed to something new; these are learned apart."""
+        c = self.seen.setdefault((math.floor(5 * _logit(confidence) + .5), int(kind)), [0, 0])
         c[0] += right
         c[1] += 1
-        self.w = _fit(self.seen, self.start)
+        self._refit()
+
+    def _refit(self) -> None:
+        self.w, self.w_new = (_fit(_only(self.seen, new), s) for new, s in ((False, self.start), (True, self.start_new)))
 
     def note_clear(self, right: bool) -> None:
         self.clear[0] += right
         self.clear[1] += 1
 
-    def sure(self, confidence: float, later: bool = False) -> float:
+    def sure(self, confidence: float, kind: int = 0) -> float:
         """How likely a hunch with this confidence is to be right, by what has been seen."""
-        z = self.w[0] + self.w[1] * _logit(confidence) + self.w[2] * later
+        w = self.w_new if kind == 2 else self.w
+        z = w[0] + w[1] * _logit(confidence) + w[2] * (kind == 1)
         return 1 / (1 + math.exp(-max(-30.0, min(30.0, z))))
 
     def sure_clear(self) -> float:
@@ -114,23 +123,23 @@ class Experience:
         return self
 
     def _update(self) -> None:
-        fits = [_fit(seen, START) for seen, _ in self.others.values()]
-        self.start = tuple(median(x) for x in zip(*fits)) if fits else START
+        fits = [[_fit(_only(seen, new), START) for seen, _ in self.others.values()] for new in (False, True)]
+        self.start, self.start_new = (tuple(median(x) for x in zip(*f)) if f else START for f in fits)
         self.start_clear = median([(r + 57) / (n + 60) for _, (r, n) in self.others.values()] or [.95])
-        self.w = _fit(self.seen, self.start)
+        self._refit()
 
     def to_dict(self) -> dict[str, Any]:
-        one = lambda seen, clear: {"seen": [[z, later, *c] for (z, later), c in sorted(seen.items())], "clear": clear}
+        one = lambda seen, clear: {"seen": [[z, kind, *c] for (z, kind), c in sorted(seen.items())], "clear": clear}
         return {"by": self.by, **one(self.seen, self.clear), "others": {k: one(*v) for k, v in sorted(self.others.items())}}
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "Experience":
         def one(x: dict) -> tuple[dict, list[int]]:
             seen = {}
-            for z, later, right, n in x["seen"]:
-                if abs(z) > 23 or later not in (0, 1) or not count(right, n) or type(z) is not int or type(later) is not int:
+            for z, kind, right, n in x["seen"]:
+                if abs(z) > 23 or kind not in (0, 1, 2) or not count(right, n) or type(z) is not int or type(kind) is not int:
                     raise ValueError("impossible counts")
-                seen[z, later] = [right, n]
+                seen[z, kind] = [right, n]
             right, n = x["clear"]
             if not count(right, n):
                 raise ValueError("impossible counts")

@@ -15,7 +15,7 @@ function fit(seen, start) { // Newton's method for a logistic regression that be
   for (let turn = 0; turn < 12; turn++) {
     const g = w.map((x, i) => (start[i] - x) / SPREAD[i] ** 2), h = w.map((_, i) => w.map((_, j) => i === j ? 1 / SPREAD[i] ** 2 : 0));
     for (const [z, later, right, n] of seen.values()) {
-      const x = [1, z / 5, later], p = squash(Math.max(-30, Math.min(30, w[0] + w[1] * x[1] + w[2] * x[2])));
+      const x = [1, z / 5, +(later === 1)], p = squash(Math.max(-30, Math.min(30, w[0] + w[1] * x[1] + w[2] * x[2])));
       for (let i = 0; i < 3; i++) { g[i] += x[i] * (right - n * p); for (let j = 0; j < 3; j++) h[i][j] += x[i] * x[j] * n * p * (1 - p); }
     }
     const step = solve(h, g), size = Math.max(...step.map(Math.abs)), k = size ? Math.min(1, 2 / size) : 1;
@@ -24,13 +24,14 @@ function fit(seen, start) { // Newton's method for a logistic regression that be
   }
   return [w[0], Math.max(0, w[1]), w[2]]; // more confidence never means less
 }
+const only = (seen, apart) => new Map([...seen].filter(([, c]) => (c[1] === 2) === apart));
 const total = ({ seen, clear }) => clear[1] + [...seen.values()].reduce((a, c) => a + c[3], 0);
 const median = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const copy = ({ seen, clear }) => ({ seen: new Map([...seen].map(([k, v]) => [k, [...v]])), clear: [...clear] });
 const plain = ({ seen, clear }) => ({ seen: [...seen.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]), clear });
 function load(x) {
   const count = (right, n) => Number.isInteger(right) && Number.isInteger(n) && right >= 0 && right <= n && n <= 1e9;
-  if (!Array.isArray(x?.seen) || !Array.isArray(x.clear) || !count(...x.clear) || x.seen.some(([z, later, right, n]) => !Number.isInteger(z) || Math.abs(z) > 23 || ![0, 1].includes(later) || !count(right, n))) throw new Error('this is not an experience');
+  if (!Array.isArray(x?.seen) || !Array.isArray(x.clear) || !count(...x.clear) || x.seen.some(([z, later, right, n]) => !Number.isInteger(z) || Math.abs(z) > 23 || ![0, 1, 2].includes(later) || !count(right, n))) throw new Error('this is not an experience');
   return { seen: new Map(x.seen.map(c => [`${c[0]},${c[1]}`, [...c]])), clear: [...x.clear] };
 }
 
@@ -42,16 +43,17 @@ export class Experience {
     this.update();
   }
   get size() { return total(this); }
-  /** A hunch turned out to be right or wrong. later: something had already been attended in that conversation. */
-  note(confidence, right, later = false) {
+  /** A hunch turned out to be right or wrong. kind: 0, the first need. 1, when something had already been attended. 2, a message that on its own pointed to something new. */
+  note(confidence, right, later = 0) {
     const z = Math.floor(5 * logit(confidence) + .5) + 0, key = `${z},${+later}`, c = this.seen.get(key) ?? [z, +later, 0, 0];
-    c[2] += +right; c[3]++; this.seen.set(key, c); this.w = fit(this.seen, this.start);
+    c[2] += +right; c[3]++; this.seen.set(key, c); this.refit();
   }
   /** The same for what people ask for in plain words. */
   noteClear(right) { this.clear[0] += +right; this.clear[1]++; }
   sureClear() { return (this.clear[0] + 60 * this.startClear) / (this.clear[1] + 60); }
   /** How likely a hunch with this confidence is to be right, by what has been seen. */
-  sure(confidence, later = false) { return squash(Math.max(-30, Math.min(30, this.w[0] + this.w[1] * logit(confidence) + this.w[2] * later))); }
+  sure(confidence, kind = 0) { const w = +kind === 2 ? this.wNew : this.w; return squash(Math.max(-30, Math.min(30, w[0] + w[1] * logit(confidence) + w[2] * (+kind === 1)))); }
+  refit() { this.w = fit(only(this.seen, false), this.start); this.wNew = fit(only(this.seen, true), this.startNew); }
   /** Learn from another AI that you trust. The longest record of each one is kept, so merging again adds nothing. */
   merge(other) {
     for (const [by, x] of [[other.by, other], ...other.others]) {
@@ -62,10 +64,10 @@ export class Experience {
     this.update(); return this;
   }
   update() {
-    const all = [...this.others.values()], fits = all.map(x => fit(x.seen, START));
-    this.start = fits.length ? START.map((_, i) => median(fits.map(f => f[i]))) : START; // the middle value: one that lies cannot move it far
+    const all = [...this.others.values()], middle = apart => { const f = all.map(x => fit(only(x.seen, apart), START)); return f.length ? START.map((_, i) => median(f.map(w => w[i]))) : START; };
+    [this.start, this.startNew] = [middle(false), middle(true)]; // the middle value: one that lies cannot move it far
     this.startClear = all.length ? median(all.map(({ clear: [r, n] }) => (r + 57) / (n + 60))) : .95;
-    this.w = fit(this.seen, this.start);
+    this.refit();
   }
   toJSON() { return { by: this.by, ...plain(this), others: Object.fromEntries([...this.others].sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => [k, plain(v)])) }; }
 }
