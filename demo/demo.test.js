@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { CASES, converse } from './exam.js';
+import { Alone, CASES, converse } from './exam.js';
+import { text } from './export.mjs';
 import { ModelReader, NEEDS, SmallReader } from './reader.js';
 import { Talk } from './talk.js';
 
@@ -71,4 +72,13 @@ test('nothing that a model writes is trusted', async () => {
   assert.deepEqual([r.clue, r.yes, r.no, r.kind, r.lead, r.mood.calm, r.mood.upset], [['broken'], [], [], '', '', 1, .01]);
   for (const bad of [null, {}, { parts: [] }, { parts: [{ need: { refund: 'a lot' } }] }]) await assert.rejects(new ModelReader(async () => bad).read('hi'));
   assert.deepEqual(Object.keys(NEEDS).sort(), [...K].sort());
+});
+
+test('the command `hunchcard exam` has the same customers', () => {
+  assert.equal(readFileSync(new URL('../src/hunchcard/exam.json', import.meta.url), 'utf8'), text, 'run: node demo/export.mjs');
+});
+test('a model alone can take the exam too', async () => {
+  const c = { goals: ['invoice'], says: ['the bill'], more: { invoice: ['the bill'] }, en: 1 }, replies = [{ act: ['script'], ask: ['refund', 'invoice'] }, { act: ['invoice', 'invoice'], say: 'hi' }];
+  const r = await converse(c, new Alone(NEEDS, async p => { assert.ok(p.includes('the bill') && !p.includes('{needs}')); return replies.shift(); }));
+  assert.deepEqual([r.result, r.questions, r.wrong, r.turns], ['solved', 1, 0, 2]);
 });

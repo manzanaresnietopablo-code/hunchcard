@@ -1,10 +1,10 @@
 # Hunchcard
 
-**A shared, cautious way for AI agents to say what they think they know about a person.**
+**A careful way for any AI to work out what a person needs, and to pass it on without turning guesses into facts.**
 
 **[Try the demo](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: write as a customer and watch two agents believe, act and ask.
 
-[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.6, experimental
+[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.7, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
 
@@ -19,24 +19,46 @@ It does not read minds, and it does not make an AI feel anything.
 
 ## When it is worth it
 
-**Use it** when several agents see different parts of a person's story and cannot, or should not, share all of it: different companies, private data, or handoffs between tools.
+**Use it** when an AI must work out what someone needs and it matters whether it asks or acts, and when several agents see different parts of a person's story and cannot, or should not, share all of it: different companies, private data, or handoffs between tools.
 
-**You do not need it** when one agent can read the whole conversation. That works better.
+**You do not need the cards** when one agent can read the whole conversation. That works better.
 
-## Try it
+## Give it to your AI
 
-```bash
-pip install https://github.com/manzanaresnietopablo-code/hunchcard/archive/refs/heads/main.zip
-```
-
-Or, to run the examples too:
+`Listener` works with any language model. Your model rates what each message suggests, and Hunchcard decides whether to act, ask, listen or call a person. It remembers what was asked, understands "both", "neither" and "that's not it", keeps apart several needs, and notices when they move on to another one.
 
 ```bash
-git clone https://github.com/manzanaresnietopablo-code/hunchcard
-cd hunchcard
-pip install .
-python examples/two_agents.py
+pip install hunchcard
 ```
+
+```python
+from hunchcard import Listener, connect
+
+needs = {"refund": "return a product or get their money back",
+         "delivery": "know where an order is",
+         "invoice": "get or correct an invoice"}
+listener = Listener(needs, connect("https://example.com/v1", "name-of-your-model", key))
+
+step = listener.hear("Well, three weeks and still nothing here")
+step.act, step.ask       # needs to attend now, needs to ask about
+listener.guide(step)     # the same in words, for the model that writes the answer
+```
+
+- **Another way to call your model:** instead of `connect`, give it any function that takes a prompt and returns text.
+- **With MCP:** add the command `uvx --with "mcp>=2.4" hunchcard mcp` to your assistant. Its tool `hear` does the same, and the assistant rates the messages itself. This part needs Python 3.11; the rest works from 3.10.
+- **In JavaScript:** [js/reader.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/reader.js) and [js/talk.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/talk.js). Both languages are checked with the same conversations.
+- **Tune it.** As it comes, it asks more than it needs to. `tune` finds better settings with past conversations, and 30 were enough in our tests.
+
+**Does it make your model better?** Find out with 55 difficult customers, invented for this. The same model takes the exam twice, deciding by itself and with Hunchcard:
+
+```bash
+export AI_KEY=...
+hunchcard exam --url https://example.com/v1 --model name-of-your-model
+```
+
+We have not published results for any model yet, so do not assume that it helps yours. [Tell us what you get](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md), good or bad.
+
+## Pass on what it learned
 
 ```python
 from hunchcard import Card, Claim, Consent, Evidence, decide, evidence_id
@@ -53,11 +75,10 @@ claim.correct("worried about a deadline", by="agent-a")
 card.best("emotion")                       # ("worried about a deadline", 1.0)
 ```
 
-The library has no dependencies. There are four more ways in:
+The library has no dependencies. More ways in:
 
-- **Any language model:** `read_message` turns a message, in any language, into evidence with the model you give it.
-- **MCP:** run `pip install ".[mcp]"` and add the command `hunchcard-mcp` to your assistant. This part needs Python 3.11; the rest works from 3.10.
-- **LangGraph and others:** see the [integration guide](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/INTEGRATION.md).
+- **From a conversation:** `listener.talk.card("customer-7", agreed=True)` turns what was learned into a card, with a claim for each need.
+- **LangGraph and others:** see the [integration guide](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/INTEGRATION.md). To run the examples, clone the repository and try `python examples/two_agents.py`.
 - **Other agents:** `hunchcard.a2a` carries cards over the [Agent2Agent protocol](https://a2a-protocol.org), and [js/hunchcard.js](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/js/hunchcard.js) has the core rules in JavaScript.
 
 ## Would it help you?
@@ -72,6 +93,21 @@ python tools/try_your_data.py conversations.csv
 It needs a CSV file with three columns (`conversation`, `text`, `need`) and tells you how many customers would not have to explain themselves again, how many mistakes there would be, and whether the gain is clear. About 300 conversations give a first answer. If it does not help you, it says so, and we would like to [hear about that too](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md).
 
 ## Does it help?
+
+**Whole conversations.** 7,261 conversations with messages written by people. The assistant hears them one by one, and can act or ask. Only the customer's answers are simulated: they tell the truth, and one in 20 is misunderstood. All the assistants get the same readings from a simple classifier, understand the answers and are tuned with separate conversations. Points: 1 if everything was solved, −3 for a wrong decision, −0.3 for a question (`experiments/whole_conversations.py`).
+
+| Points per customer | ABCD | SGD | MultiWOZ | Taskmaster-2 |
+|---|---|---|---|---|
+| Each message on its own | 0.33 | −0.23 | 0.47 | −0.11 |
+| Adding up every message | 0.15 | 0.25 | 0.35 | 0.64 |
+| **Hunchcard** | **0.71** | **0.47** | **0.77** | **0.86** |
+| Hunchcard, as it comes | 0.51 | 0.14 | 0.25 | 0.54 |
+
+- **Tuned, it was the best in the four sets,** and the differences are clear (95% margins). With one need it solved 99% to 100% of the conversations, with 2 to 6 wrong decisions and 22 to 36 questions per 100.
+- **Without tuning it asks too much:** one to two questions per customer. Outside ABCD, that made it worse than some tuned rival. With 30 past conversations it went from 0.25 to 0.74 points in MultiWOZ, and from 0.51 to 0.65 in ABCD, on average.
+- **It still misses needs when there are several.** It solved everything in 76% of SGD and 89% of MultiWOZ. Looking at each message on its own solved more, 85% and 95%, but with two to three times more wrong decisions and at least four times more questions.
+- **We found a mistake of ours on the way.** After attending a need, it took too long to notice the next one. We fixed it looking only at the development part of the data, and measured once on the rest. The rivals did not get that much attention from us.
+- An assistant that acts on its first impression, and never asks, made 0.6 to 5.6 wrong decisions per customer.
 
 **One handoff.** One agent reads the first half of a customer's messages and another reads the second half. 3,000 conversations from [ABCD](https://github.com/asappresearch/abcd), always tested on ones the reader had not seen (`experiments/handoff.py`).
 
@@ -121,7 +157,7 @@ In a single clean handoff like this one, passing on well-measured probabilities 
 - **It still takes two or three messages to follow the change.** In the first message after it, it is right only 23% to 31% of the time, like before. What improves is what comes next, and how sure it is.
 - Our first idea worked in SGD and failed in ABCD, where it lost 14 points, so we discarded it. The one that stayed was chosen with separate data and then frozen. MultiWOZ and Taskmaster-2 were only used to check it.
 - Language models [have this problem too](https://arxiv.org/abs/2609.32520).
-- **Several needs at once are not solved.** A card holds one need per claim. We tried a yes-or-no claim for each need, and it did not beat a simple rule: write down every need that some message supports with more than 60%. That rule scored 0.88 (F1) in SGD and 0.95 in MultiWOZ, but it invents 10 to 26 needs for every 100 customers (`experiments/several_needs.py`).
+- **Several needs in a single claim are not solved.** `Talk` opens a claim for each need, which works better (above). Before that we tried a yes-or-no claim for each need, and it did not beat a simple rule: write down every need that some message supports with more than 60%. That rule scored 0.88 (F1) in SGD and 0.95 in MultiWOZ, but it invents 10 to 26 needs for every 100 customers (`experiments/several_needs.py`).
 
 **A limit for mistakes.** `Trust.limit_mistakes` takes past conversations and the share of mistakes you accept, and answers how sure to be (`experiments/error_limit.py`).
 
@@ -162,7 +198,7 @@ What we take from this:
 - **Learning how each person usually feels did not help.** We tried it with six people and up to 1,000 lines each. With few lines it made things worse, probably because a handful of lines shows a mood and not a habit (`experiments/usual_self.py`). It is not in the library.
 - These dialogues were written or acted, and the readers are simple classifiers. On 16 acted dialogues from IEMOCAP the reader was right only 22% of the time, too little to conclude much, but adding everything up reached 39% false certainty against 2% with fading (`experiments/changing_feelings.py`).
 
-What is missing: a comparison with handing over a summary written by a language model, which is what most teams do; conversations as they happen, several different language models, and people judging the result. The language model was Claude Opus 5.6, rating shuffled sentences without seeing the answers. Its ratings are in `experiments/llm_readings.json`; it may have seen these public texts before. Texts come from [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) and [BRIGHTER](https://brighter-dataset.github.io) and are not included. Everything can be repeated from `experiments/`, where the full results are too.
+What is missing: results of the exam with real language models; a comparison with handing over a summary written by a language model, which is what most teams do; conversations as they happen, several different language models, and people judging the result. The language model was Claude Opus 5.6, rating shuffled sentences without seeing the answers. Its ratings are in `experiments/llm_readings.json`; it may have seen these public texts before. Texts come from [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) and [BRIGHTER](https://brighter-dataset.github.io) and are not included. Everything can be repeated from `experiments/`, where the full results are too.
 
 ## What it does not protect you from
 

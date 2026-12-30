@@ -1,0 +1,47 @@
+ABCD: 1001 conversations, 1.0 needs each, 10 possible
+                          solved  wrong per 100  questions  messages  person  points   hunchcard is better by
+first impression          100.0%          546.7       0.00       7.4    0.0%  -15.40   +16.11 ±0.50
+message by message         91.2%            5.5       1.37       7.3    2.8%    0.33   +0.38 ±0.09
+adding up                  97.7%           19.3       0.83       7.2    2.0%    0.15   +0.56 ±0.50
+hunchcard                  99.4%            5.8       0.36       7.4    0.4%    0.71   +0.00 ±0.00
+hunchcard, as it comes     98.2%            2.8       1.28       7.3    1.0%    0.51   +0.20 ±0.07
+chosen with dev (bar, trust): {'first impression': (0.5, 0.4), 'message by message': (0.7, 0.4), 'adding up': (0.7, 0.7), 'hunchcard': (0.5, 0.7)}
+
+SGD: 3265 conversations, 1.9 needs each, 16 possible
+                          solved  wrong per 100  questions  messages  person  points   hunchcard is better by
+first impression           92.8%          558.2       0.00       9.5    0.0%  -15.82   +16.29 ±0.39
+message by message         85.0%           11.7       2.42       9.4    6.7%   -0.23   +0.70 ±0.06
+adding up                  59.6%            1.9       0.98       9.5    0.5%    0.25   +0.22 ±0.03
+hunchcard                  75.7%            4.1       0.55       9.5    0.1%    0.47   +0.00 ±0.00
+hunchcard, as it comes     82.0%            2.3       2.02       9.5    0.2%    0.14   +0.32 ±0.03
+chosen with dev (bar, trust): {'first impression': (0.5, 0.4), 'message by message': (0.7, 0.7), 'adding up': (0.7, 0.7), 'hunchcard': (0.5, 0.7)}
+
+MultiWOZ: 995 conversations, 1.9 needs each, 8 possible
+                          solved  wrong per 100  questions  messages  person  points   hunchcard is better by
+first impression           95.3%           58.6       0.00       6.3    0.0%   -0.81   +1.57 ±0.14
+message by message         94.7%            6.1       0.97       6.3    0.4%    0.47   +0.29 ±0.06
+adding up                  57.0%            2.6       0.47       6.3    0.1%    0.35   +0.42 ±0.06
+hunchcard                  89.3%            2.7       0.15       6.3    0.1%    0.77   +0.00 ±0.00
+hunchcard, as it comes     91.4%            2.3       1.97       6.3    0.2%    0.25   +0.52 ±0.05
+chosen with dev (bar, trust): {'first impression': (0.5, 0.7), 'message by message': (0.8, 1), 'adding up': (0.5, 0.4), 'hunchcard': (0.5, 1)}
+
+Taskmaster-2: 2000 conversations, 1.0 needs each, 7 possible
+                          solved  wrong per 100  questions  messages  person  points   hunchcard is better by
+first impression          100.0%          309.3       0.00       8.2    0.0%   -8.28   +9.14 ±0.24
+message by message         98.0%           14.4       2.21       8.0    5.8%   -0.11   +0.98 ±0.08
+adding up                  99.3%            6.2       0.56       8.1    0.9%    0.64   +0.22 ±0.17
+hunchcard                 100.0%            2.3       0.22       8.2    0.0%    0.86   +0.00 ±0.00
+hunchcard, as it comes     99.0%            2.4       1.27       8.1    0.9%    0.54   +0.33 ±0.03
+chosen with dev (bar, trust): {'first impression': (0.5, 0.4), 'message by message': (0.7, 0.4), 'adding up': (0.7, 0.7), 'hunchcard': (0.5, 0.7)}
+
+ABCD, points as it comes: 0.51
+  tuned with  10 conversations: 0.67 on average, 0.55 in the worst draw
+  tuned with  30 conversations: 0.65 on average, 0.55 in the worst draw
+  tuned with 100 conversations: 0.67 on average, 0.55 in the worst draw
+  tuned with 300 conversations: 0.70 on average, 0.63 in the worst draw
+
+MultiWOZ, points as it comes: 0.25
+  tuned with  10 conversations: 0.71 on average, 0.32 in the worst draw
+  tuned with  30 conversations: 0.74 on average, 0.63 in the worst draw
+  tuned with 100 conversations: 0.75 on average, 0.71 in the worst draw
+  tuned with 300 conversations: 0.76 on average, 0.71 in the worst draw

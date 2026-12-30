@@ -1,10 +1,10 @@
 # Hunchcard
 
-**Una forma común y prudente de que las IAs se digan lo que creen saber de una persona.**
+**Una forma prudente de que cualquier IA averigüe lo que necesita una persona, y lo pase sin convertir suposiciones en hechos.**
 
 **[Prueba la demostración](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: escribe como un cliente y mira lo que creen, hacen y preguntan dos IAs.
 
-[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.6, experimental
+[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.7, experimental
 
 *Hunch* significa «corazonada» en inglés: una suposición a partir de pequeñas señales.
 
@@ -21,24 +21,46 @@ No lee la mente ni hace que una IA sienta.
 
 ## Cuándo merece la pena
 
-**Úsalo** cuando varias IAs ven partes distintas de lo que cuenta una persona y no pueden, o no deben, compartirlo todo: empresas distintas, datos privados o pases de una herramienta a otra.
+**Úsalo** cuando una IA tiene que averiguar qué necesita alguien y no da igual que pregunte o actúe, y cuando varias IAs ven partes distintas de lo que cuenta una persona y no pueden, o no deben, compartirlo todo: empresas distintas, datos privados o pases de una herramienta a otra.
 
-**No lo necesitas** cuando una sola IA puede leer toda la conversación. Eso funciona mejor.
+**No necesitas las fichas** cuando una sola IA puede leer toda la conversación. Eso funciona mejor.
 
-## Pruébalo
+## Pónselo a tu IA
 
-```bash
-pip install https://github.com/manzanaresnietopablo-code/hunchcard/archive/refs/heads/main.zip
-```
-
-O, para ejecutar también los ejemplos:
+`Listener` funciona con cualquier modelo de lenguaje. Tu modelo valora lo que sugiere cada mensaje, y Hunchcard decide si actuar, preguntar, escuchar o llamar a una persona. Recuerda lo que preguntó, entiende «las dos», «ninguna» y «no es eso», separa varias necesidades y se da cuenta de cuándo pasan a otra.
 
 ```bash
-git clone https://github.com/manzanaresnietopablo-code/hunchcard
-cd hunchcard
-pip install .
-python examples/two_agents.py
+pip install hunchcard
 ```
+
+```python
+from hunchcard import Listener, connect
+
+needs = {"refund": "return a product or get their money back",
+         "delivery": "know where an order is",
+         "invoice": "get or correct an invoice"}
+listener = Listener(needs, connect("https://example.com/v1", "name-of-your-model", key))
+
+step = listener.hear("Well, three weeks and still nothing here")
+step.act, step.ask       # needs to attend now, needs to ask about
+listener.guide(step)     # the same in words, for the model that writes the answer
+```
+
+- **Otra forma de llamar a tu modelo:** en lugar de `connect`, dale cualquier función que reciba un texto y devuelva otro.
+- **Con MCP:** añade a tu asistente el comando `uvx --with "mcp>=2.4" hunchcard mcp`. Su herramienta `hear` hace lo mismo, y es el propio asistente quien valora los mensajes. Esta parte necesita Python 3.11; el resto funciona desde el 3.10.
+- **En JavaScript:** [js/reader.js](js/reader.js) y [js/talk.js](js/talk.js). Los dos lenguajes se comprueban con las mismas conversaciones.
+- **Ajústalo.** Tal como viene pregunta más de lo necesario. `tune` encuentra mejores valores con conversaciones pasadas, y en nuestras pruebas bastaron 30.
+
+**¿Mejora a tu modelo?** Averígualo con 55 clientes difíciles, inventados para esto. El mismo modelo hace el examen dos veces, decidiendo él solo y con Hunchcard:
+
+```bash
+export AI_KEY=...
+hunchcard exam --url https://example.com/v1 --model nombre-de-tu-modelo
+```
+
+Todavía no hemos publicado resultados de ningún modelo, así que no des por hecho que ayude al tuyo. [Cuéntanos lo que te salga](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md), bueno o malo.
+
+## Pasar lo aprendido
 
 ```python
 from hunchcard import Card, Claim, Consent, Evidence, decide, evidence_id
@@ -55,11 +77,10 @@ claim.correct("worried about a deadline", by="agent-a")
 card.best("emotion")                       # ("worried about a deadline", 1.0)
 ```
 
-La librería no depende de ninguna otra. Hay cuatro formas más de usarlo:
+La librería no depende de ninguna otra. Más formas de usarla:
 
-- **Cualquier modelo de lenguaje:** `read_message` convierte un mensaje, en cualquier idioma, en pruebas con el modelo que tú le des.
-- **MCP:** ejecuta `pip install ".[mcp]"` y añade el comando `hunchcard-mcp` a tu asistente. Esta parte necesita Python 3.11; el resto funciona desde el 3.10.
-- **LangGraph y otros:** mira la [guía de integración](docs/INTEGRATION.md), en inglés.
+- **Desde una conversación:** `listener.talk.card("cliente-7", agreed=True)` convierte lo aprendido en una ficha, con una suposición para cada necesidad.
+- **LangGraph y otros:** mira la [guía de integración](docs/INTEGRATION.md), en inglés. Para ejecutar los ejemplos, clona el repositorio y prueba `python examples/two_agents.py`.
 - **Otras IAs:** `hunchcard.a2a` transporta las fichas por el [protocolo Agent2Agent](https://a2a-protocol.org), y [js/hunchcard.js](js/hunchcard.js) tiene las reglas básicas en JavaScript.
 
 ## ¿Te serviría a ti?
@@ -74,6 +95,21 @@ python tools/try_your_data.py conversaciones.csv
 Necesita un archivo CSV con tres columnas (`conversation`, `text`, `need`) y te dice cuántos clientes no tendrían que explicarse otra vez, cuántos errores habría y si la mejora es clara. Con unas 300 conversaciones hay una primera respuesta. Si no te ayuda, te lo dice, y [también nos interesa saberlo](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md).
 
 ## ¿Sirve de algo?
+
+**Conversaciones enteras.** 7.261 conversaciones con mensajes escritos por personas. La IA los oye uno a uno, y puede actuar o preguntar. Solo son simuladas las respuestas del cliente: dice la verdad, y una de cada 20 se entiende mal. Todas las IAs reciben las mismas lecturas de un clasificador sencillo, entienden las respuestas y se ajustan con conversaciones aparte. Puntos: 1 si se resuelve todo, −3 por decisión equivocada y −0,3 por pregunta (`experiments/whole_conversations.py`).
+
+| Puntos por cliente | ABCD | SGD | MultiWOZ | Taskmaster-2 |
+|---|---|---|---|---|
+| Cada mensaje por separado | 0,33 | −0,23 | 0,47 | −0,11 |
+| Sumar todos los mensajes | 0,15 | 0,25 | 0,35 | 0,64 |
+| **Hunchcard** | **0,71** | **0,47** | **0,77** | **0,86** |
+| Hunchcard, tal como viene | 0,51 | 0,14 | 0,25 | 0,54 |
+
+- **Ajustado, fue el mejor en los cuatro conjuntos,** y las diferencias son claras (márgenes del 95 %). Con una sola necesidad resolvió entre el 99 % y el 100 %, con 2 a 6 decisiones equivocadas y 22 a 36 preguntas por cada 100.
+- **Sin ajustar pregunta demasiado:** de una a dos veces por cliente. Fuera de ABCD, eso lo dejó por detrás de algún rival ajustado. Con 30 conversaciones pasadas subió de media de 0,25 a 0,74 puntos en MultiWOZ y de 0,51 a 0,65 en ABCD.
+- **Aún se le escapan necesidades cuando hay varias.** Resolvió todo en el 76 % de SGD y el 89 % de MultiWOZ. Mirar cada mensaje por separado resolvió más, el 85 % y el 95 %, pero con dos o tres veces más decisiones equivocadas y al menos cuatro veces más preguntas.
+- **Por el camino encontramos un error nuestro.** Después de atender una necesidad tardaba demasiado en ver la siguiente. Lo arreglamos mirando solo la parte de desarrollo de los datos, y medimos una vez con el resto. A los rivales no les dedicamos tanta atención.
+- Una IA que actúa por su primera impresión, sin preguntar, tomó de 0,6 a 5,6 decisiones equivocadas por cliente.
 
 **Un relevo.** Una IA lee la primera mitad de los mensajes de un cliente y otra lee la segunda. 3.000 conversaciones de [ABCD](https://github.com/asappresearch/abcd), siempre probadas con las que el lector no había visto (`experiments/handoff.py`).
 
@@ -123,7 +159,7 @@ En un solo relevo limpio como este, pasar unas probabilidades bien medidas darí
 - **Todavía tarda dos o tres mensajes en seguir el cambio.** En el primer mensaje tras él solo acierta entre el 23 % y el 31 %, igual que antes. Lo que mejora es lo que viene después y lo segura que está.
 - Nuestra primera idea funcionó en SGD y falló en ABCD, donde perdía 14 puntos, así que la descartamos. La que se quedó se eligió con otros datos y después no se tocó. MultiWOZ y Taskmaster-2 solo se usaron para comprobarla.
 - A los modelos de lenguaje [también les pasa](https://arxiv.org/abs/2609.32520).
-- **Varias necesidades a la vez no está resuelto.** Cada suposición lleva una sola. Probamos una pregunta de sí o no por necesidad y no superó a una regla sencilla: apuntar toda necesidad que algún mensaje apoye con más de un 60 %. Esa regla logró 0,88 (F1) en SGD y 0,95 en MultiWOZ, pero inventa de 10 a 26 necesidades por cada 100 clientes (`experiments/several_needs.py`).
+- **Varias necesidades en una sola suposición no está resuelto.** `Talk` abre una para cada necesidad, y eso funciona mejor (arriba). Antes probamos una pregunta de sí o no por necesidad y no superó a una regla sencilla: apuntar toda necesidad que algún mensaje apoye con más de un 60 %. Esa regla logró 0,88 (F1) en SGD y 0,95 en MultiWOZ, pero inventa de 10 a 26 necesidades por cada 100 clientes (`experiments/several_needs.py`).
 
 **Un límite para los errores.** `Trust.limit_mistakes` recibe conversaciones pasadas y los errores que aceptas, y responde cuánta seguridad hay que exigir (`experiments/error_limit.py`).
 

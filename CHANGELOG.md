@@ -1,15 +1,17 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.6.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.7.0, which reads and writes cards 0.2.
 
-## Not released yet
+## 0.7.0
 
-Nothing changes in the library.
-
-- A new demo in `demo/`: write as a customer and watch two agents believe, act and ask. It underlines the words that gave the clue, and shows how the person seems to feel. It replaces the first sketch.
-- The demo understands "both", "neither" and "that's not it", several needs in one message, and questions that are none of the usual ones. It calls a person when it is stuck. `demo/exam.js` has 55 difficult customers, and it runs on every change.
-- `experiments/several_needs.py`: a claim per need did not beat a simple rule, so it is not in the library.
-- The limits of the format now say what happens when someone changes the subject after a statement.
+- **Any AI can now hold the whole conversation.** `Listener` puts your language model to rate each message, and `Talk` decides whether to act, ask, listen or call a person. It understands "both", "neither" and "that's not it", and keeps a claim for each need. Until now this only existed inside the demo. It is in JavaScript too (`js/talk.js`, `js/reader.js`), checked with the same conversations.
+- **It notices the next need sooner.** After attending one, it starts again with a new claim, and keeps the hints of something else. In the development data the new needs were getting lost.
+- `connect` makes a model function for any service with `/chat/completions`, also on your own computer. `guide` puts each step in words. `tune` finds the best settings with past conversations.
+- `hunchcard exam`: 55 simulated customers for your model, alone and with Hunchcard. The demo has the same comparison when Claude reads.
+- MCP: `hear` and `card_from_conversation`.
+- `experiments/whole_conversations.py`: 7,261 conversations with questions and answers. `experiments/several_needs.py`: a yes-or-no claim for each need did not beat a simple rule, so it is not in the library.
+- A new demo in `demo/`: write as a customer and watch two agents believe, act and ask.
+- The format of the card does not change. The limits of the format now say what happens when someone changes the subject after a statement.
 
 ## 0.6.0
 

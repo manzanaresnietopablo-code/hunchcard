@@ -1,6 +1,6 @@
 import { Talk, BAR } from './talk.js';
-import { SmallReader, ModelReader } from './reader.js';
-import { CASES, converse } from './exam.js';
+import { SmallReader, ModelReader, NEEDS } from './reader.js';
+import { Alone, CASES, converse } from './exam.js';
 
 const small = new SmallReader(await (await fetch('model.json')).json()), K = small.needs;
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)'), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -21,7 +21,7 @@ const T = {
     s0: 'Aún no sabe nada.', sAct: 'Está segura: actúa.', sAsk: 'No está segura: pregunta.', sMore: 'No tiene pistas: pide más.', sSaid: 'Se lo has dicho tú: cuenta más que cualquier suposición.', sPerson: 'No avanza: llama a una persona.',
     nv: (a, ok) => `Una IA que se fía de su primera impresión habría decidido enseguida que es por <b>${a}</b>.${ok == null ? '' : ok === 2 ? ' Y ahí se habría quedado, sin ver lo demás.' : ok ? ' Esta vez acertaba.' : ' <b>Se habría equivocado.</b>'}`, nv0: 'Aquí verás lo que haría una IA que se fía de su primera impresión.', a1: 'Recepción', line: 'La raya roja es la seguridad que necesita para actuar.',
     rC: 'Lee Claude. Usa un poco de tu cuota.', rS: 'Lee un programa pequeño, dentro de tu navegador. Se equivoca más que un modelo de lenguaje.', toC: 'Que lea Claude', toS: 'Lector pequeño', fail: 'Claude no ha podido leerlo, así que sigue el lector pequeño.',
-    xh: 'Ponla contra las cuerdas', xpC: 'Clientes simulados que se enfadan, cambian de idea, piden varias cosas o contestan «las dos». Lee Claude, y gasta parte de tu cuota.', xpS: 'Clientes simulados que se enfadan, cambian de idea, piden varias cosas o contestan «las dos». Lee el programa pequeño.', xgo: n => `Examen corto (${n})`, xall: n => `Completo (${n})`, xstop: 'Parar', xcopy: 'Copiar resultado', copied: 'Copiado', xsum: (g, n, w) => `${g} de ${n} resueltos. ${w ? `Decidió mal ${w} ${w > 1 ? 'veces' : 'vez'}.` : 'No decidió mal ninguna vez.'}`, xerr: 'El examen se ha parado: Claude no contesta ahora.', got: { solved: 'resuelto', person: 'lo pasó a una persona', lost: 'no lo resolvió' }, wants: 'Necesitaba',
+    xh: 'Ponla contra las cuerdas', xpC: 'Clientes simulados que se enfadan, cambian de idea, piden varias cosas o contestan «las dos». Claude los atiende dos veces: decidiendo él solo y con Hunchcard. Gasta parte de tu cuota.', xpS: 'Clientes simulados que se enfadan, cambian de idea, piden varias cosas o contestan «las dos». Lee el programa pequeño.', xgo: n => `Examen corto (${n})`, xall: n => `Completo (${n})`, xstop: 'Parar', xcopy: 'Copiar resultado', copied: 'Copiado', xsum: (g, n, w) => `${g} de ${n} resueltos. ${w ? `Decidió mal ${w} ${w > 1 ? 'veces' : 'vez'}.` : 'No decidió mal ninguna vez.'}`, xerr: 'El examen se ha parado: Claude no contesta ahora.', got: { solved: 'resuelto', person: 'lo pasó a una persona', lost: 'no lo resolvió' }, wants: 'Necesitaba', way: { alone: 'Claude solo', card: 'Claude con Hunchcard' }, xrow: (g, n, w, q) => `${g} de ${n} resueltos, ${w} decisiones equivocadas, ${q} preguntas por cliente.`, same: 'Los puntos juntan todo: +1 si resuelve, −3 por decisión equivocada y −0,3 por pregunta.', pts: 'puntos',
   },
   en: {
     h1: 'Write as if you were a customer', send: 'Send', mind: 'What the AI believes', feel: 'How they seem to feel', feelnote: 'It is only a guess, and it soon forgets it: feelings change.', see: 'See what the next AI receives', priv: 'The evidence, without your words:', ph: 'Write here', and: 'and', or: 'or',
@@ -38,7 +38,7 @@ const T = {
     s0: 'It knows nothing yet.', sAct: 'It is sure: it acts.', sAsk: 'It is not sure: it asks.', sMore: 'It has no clues: it asks for more.', sSaid: 'You said it yourself: that counts more than any guess.', sPerson: 'It is stuck: it calls a person.',
     nv: (a, ok) => `An AI that trusts its first impression would have decided at once that it is about <b>${a}</b>.${ok == null ? '' : ok === 2 ? ' And it would have stayed there, without seeing the rest.' : ok ? ' This time it was right.' : ' <b>It would have been wrong.</b>'}`, nv0: 'Here you will see what an AI that trusts its first impression would do.', a1: 'Reception', line: 'The red line is how sure it must be to act.',
     rC: 'Claude is reading. It uses a little of your allowance.', rS: 'A small program is reading, inside your browser. It makes more mistakes than a language model.', toC: 'Let Claude read', toS: 'Small reader', fail: 'Claude could not read it, so the small reader carries on.',
-    xh: 'Put it on the ropes', xpC: 'Simulated customers who get angry, change their mind, ask for several things or answer “both”. Claude reads, and it uses part of your allowance.', xpS: 'Simulated customers who get angry, change their mind, ask for several things or answer “both”. The small program reads.', xgo: n => `Short exam (${n})`, xall: n => `Full (${n})`, xstop: 'Stop', xcopy: 'Copy the result', copied: 'Copied', xsum: (g, n, w) => `${g} of ${n} solved. ${w ? `It decided wrongly ${w} time${w > 1 ? 's' : ''}.` : 'It never decided wrongly.'}`, xerr: 'The exam has stopped: Claude is not answering now.', got: { solved: 'solved', person: 'passed to a person', lost: 'not solved' }, wants: 'They needed',
+    xh: 'Put it on the ropes', xpC: 'Simulated customers who get angry, change their mind, ask for several things or answer “both”. Claude helps them twice: deciding by itself and with Hunchcard. It uses part of your allowance.', xpS: 'Simulated customers who get angry, change their mind, ask for several things or answer “both”. The small program reads.', xgo: n => `Short exam (${n})`, xall: n => `Full (${n})`, xstop: 'Stop', xcopy: 'Copy the result', copied: 'Copied', xsum: (g, n, w) => `${g} of ${n} solved. ${w ? `It decided wrongly ${w} time${w > 1 ? 's' : ''}.` : 'It never decided wrongly.'}`, xerr: 'The exam has stopped: Claude is not answering now.', got: { solved: 'solved', person: 'passed to a person', lost: 'not solved' }, wants: 'They needed', way: { alone: 'Claude alone', card: 'Claude with Hunchcard' }, xrow: (g, n, w, q) => `${g} of ${n} solved, ${w} wrong decisions, ${q} questions per customer.`, same: 'Points put it all together: +1 if solved, −3 for a wrong decision and −0.3 for a question.', pts: 'points',
   },
 };
 const SHORT = [0, 1, 4, 6, 9, 11, 15, 17, 19, 22, 27, 33, 34, 38, 41, 44]; // a case of each kind for the short exam
@@ -126,28 +126,40 @@ async function play(lines) { reset(); const me = run; await wait(600); for (cons
 /* --- the exam --- */
 let exam = 0, report = null;
 async function examine(which) {
-  const me = ++exam, withClaude = useClaude, list = which.map(i => [i, ...CASES[i]]), rows = []; let good = 0, wrong = 0, failed = false, next = 0;
+  const me = ++exam, withClaude = useClaude, ways = withClaude ? ['alone', 'card'] : ['card'], list = which.flatMap(i => ways.map(way => [i, way, ...CASES[i]])), rows = []; let failed = false, next = 0;
   $('cards').textContent = ''; $('sum').hidden = false; $('stop').hidden = false; $('copy').hidden = true; $('go').disabled = $('all').disabled = true; $('sum').textContent = `0 / ${list.length}`;
-  const read = async (s, last, before) => { if (me !== exam) throw new Error('stopped'); return withClaude ? model.read(s, last, before) : small.read(s, last); };
+  const going = () => { if (me !== exam) throw new Error('stopped'); };
+  const read = async (s, last, before) => { going(); return withClaude ? model.read(s, last, before) : small.read(s, last); };
+  const alone = () => new Alone(NEEDS, async p => { going(); return sample.json(p, { modelTier: 'default', cache: false }); });
   const work = async () => {
     while (next < list.length && me === exam && !failed) {
-      const [i, kind, c] = list[next++]; let o;
-      try { o = await converse(c, new Talk(K, { reader: withClaude ? 1 : .7 }), read, i); } catch (e) { if (me === exam) failed = true; return; }
+      const [i, way, kind, c] = list[next++]; let o;
+      try { o = await converse(c, way === 'alone' ? alone() : new Talk(K, { reader: withClaude ? 1 : .7 }), read, i); } catch (e) { if (me === exam) failed = true; return; }
       if (me !== exam) return;
-      good += o.result === 'solved'; wrong += o.wrong; rows.push({ i, kind, result: o.result, wrong: o.wrong, done: o.done, log: o.log });
+      rows.push({ i, way, kind, result: o.result, wrong: o.wrong, asks: o.questions, done: o.done, log: o.log });
       $('sum').textContent = `${rows.length} / ${list.length}`;
-      const d = document.createElement('details'), s = document.createElement('summary'), ok = o.result === 'solved' && !o.wrong; d.className = ok ? '' : 'bad'; s.textContent = `${ok ? '✓' : '✗'} ${c.says[0].slice(0, 60)}`; d.append(s);
+      const d = document.createElement('details'), s = document.createElement('summary'), ok = o.result === 'solved' && !o.wrong; d.className = ok ? '' : 'bad'; s.textContent = `${ok ? '✓' : '✗'} ${withClaude ? t.way[way] + ': ' : ''}${c.says[0].slice(0, 60)}`; d.append(s);
       const p = x => { const e = document.createElement('p'); e.textContent = x; d.append(e); };
       p(`${t.wants}: ${c.goals.map(k => t.n[k]).join(', ') || '—'}. ${t.got[o.result][0].toUpperCase() + t.got[o.result].slice(1)}.`);
       for (const { text, out } of o.log) p(`«${text}» → ` + ([out.undo.length && t.undo, out.act.length && '✓ ' + out.act.map(k => t.n[k]).join(', '), out.ask && '¿' .slice(L === 'en') + out.ask.map(k => t.n[k]).join(' / ') + '?', out.again && '✓ ' + t.n[out.again], out.say && t[out.say]].filter(Boolean).join(' ')));
       ok ? $('cards').append(d) : $('cards').prepend(d);
     }
   };
-  await Promise.all(Array.from({ length: withClaude ? 3 : 1 }, work));
+  await Promise.all(Array.from({ length: withClaude ? 4 : 1 }, work));
   if (me !== exam && !rows.length) return;
-  $('sum').textContent = [failed && t.xerr, rows.length && t.xsum(good, rows.length, wrong)].filter(Boolean).join(' '); $('stop').hidden = true; $('copy').hidden = !rows.length; $('go').disabled = $('all').disabled = false;
+  const sum = f => (a, r) => a + f(r), of = way => {
+    const l = rows.filter(r => r.way === way && ways.every(w => rows.some(x => x.i === r.i && x.way === w))); // only the customers that both have helped
+    const good = l.reduce(sum(r => r.result === 'solved'), 0), wrong = l.reduce(sum(r => r.wrong), 0), asks = l.reduce(sum(r => r.asks), 0);
+    return { good, of: l.length, wrong, asks, points: +((good - 3 * wrong - .3 * asks) / l.length).toFixed(2) };
+  };
+  const total = Object.fromEntries(ways.map(w => [w, of(w)])), n = x => x.toLocaleString(L, { maximumFractionDigits: 2 });
+  $('sum').textContent = '';
+  const line = x => { const e = document.createElement('span'); e.style.display = 'block'; e.textContent = x; $('sum').append(e); };
+  if (failed) line(t.xerr);
+  if (total.card.of) { if (withClaude) { for (const w of ways) { const r = total[w]; line(`${t.way[w]}: ${n(r.points)} ${t.pts}. ${t.xrow(r.good, r.of, r.wrong, n(r.asks / r.of))}`); } line(t.same); } else line(t.xsum(total.card.good, total.card.of, total.card.wrong)); }
+  $('stop').hidden = true; $('copy').hidden = !rows.length; $('go').disabled = $('all').disabled = false;
   const short = l => Object.fromEntries(Object.entries(l).filter(([, v]) => v > .02).map(([k, v]) => [k, +v.toFixed(2)]));
-  report = JSON.stringify({ reader: withClaude ? 'claude' : 'small', good, of: rows.length, wrong, cases: rows.sort((a, b) => a.i - b.i).map(r => ({ i: r.i, r: r.result, w: r.wrong, log: r.log.map(({ text, reading: x, out }) => ({ t: text, p: x.parts.map(p => short(p.like)), y: x.yes, n: x.no, k: x.kind || undefined, act: out.act, ask: out.ask ?? undefined, say: out.say ?? undefined })) })) });
+  report = JSON.stringify({ version: '0.7', reader: withClaude ? 'claude' : 'small', total, cases: rows.sort((a, b) => a.i - b.i).map(r => ({ i: r.i, way: r.way, r: r.result, w: r.wrong, q: r.asks, log: r.log.map(({ text, reading: x, out }) => ({ t: text, p: x?.parts.map(p => short(p.like)), y: x?.yes, n: x?.no, k: x?.kind || undefined, act: out.act, ask: out.ask ?? undefined, undo: out.undo.length ? out.undo : undefined, say: out.say ?? undefined })) })) });
 }
 $('go').onclick = () => examine(SHORT); $('all').onclick = () => examine(CASES.map((_, i) => i)); $('stop').onclick = () => { exam++; $('stop').hidden = true; $('go').disabled = $('all').disabled = false; };
 $('copy').onclick = async () => {

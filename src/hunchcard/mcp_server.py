@@ -3,7 +3,7 @@
     pip install "hunchcard[mcp]"
     hunchcard-mcp
 
-The server keeps nothing: every tool takes a card and returns a card.
+The server keeps nothing: every tool takes a card, or the state of a conversation, and returns it updated.
 """
 from __future__ import annotations
 
@@ -13,9 +13,11 @@ from mcp.server import MCPServer
 
 from .card import Card, Claim, Consent, Evidence, evidence_id
 from .decide import decide
+from .reader import guide
+from .talk import Reading, Talk, step_dict
 from .trust import Trust
 
-server = MCPServer("hunchcard", version="0.6.0", instructions=(
+server = MCPServer("hunchcard", version="0.7.0", instructions=(
     "Use these tools when you infer something about a person or receive someone else's inference. "
     "Treat every belief as a guess, ask when the decision says so, and let the person correct it. "
     "Do not create cards to score, rank, watch or diagnose people."))
@@ -79,6 +81,33 @@ def card_to_share(card: dict, include_notes: bool = True) -> dict[str, Any]:
     Notes can quote the person: leave them out for anyone outside the user's organisation.
     """
     return Card.from_dict(card).for_sharing(include_notes).to_dict()
+
+
+@server.tool()
+def hear(needs: dict[str, str], parts: list[dict[str, float]], confirmed: list[str] | None = None, rejected: list[str] | None = None,
+         kind: str = "", state: dict | None = None, harm: float = 3) -> dict[str, Any]:
+    """Call this after EVERY message of a person you are helping, BEFORE you answer. It says whether to act, ask or listen.
+
+    needs: what they may need, always the same during the conversation: {"refund": "return a product or get money back", ...}.
+    parts: rate the last message. One dictionary, or one for each clearly different thing they ask for (at most 3). For every need,
+    how expected this message would be if that were what they need, from 0.01 to 1. Rate each one on its own; they do not add up to 1.
+    If the message says nothing about the need (a greeting, "both"), give all of them 0.5.
+    confirmed, rejected: only if they are answering your last question or correcting you: the needs that they confirm or reject.
+    kind: "thanks" or "bye" if the message is that. state: what this tool returned last time; leave it out in the first message.
+    harm: how many times worse attending the wrong thing is than getting it right is good.
+    Do what `guide` says, in your own words. Keep `state` and send it back unchanged.
+    """
+    t = Talk.from_dict(state) if state else Talk(needs, harm=harm)
+    if set(t.needs) != set(needs):
+        raise ValueError("the needs must be the same during the whole conversation")
+    step = t.hear(Reading([{k: min(1.0, max(.01, float(v))) for k, v in p.items()} for p in parts[:3]], confirmed or [], rejected or [], kind))
+    return {"guide": guide(step, needs), "step": step_dict(step), "attended": t.done, "state": t.to_dict()}
+
+
+@server.tool()
+def card_from_conversation(state: dict, subject: str, person_agreed_to_share: bool = False) -> dict[str, Any]:
+    """What was learned in a conversation, as a card to hand over. `subject` is a pseudonym. Then use card_to_share before sending it."""
+    return Talk.from_dict(state).card(subject, agreed=person_agreed_to_share).to_dict()
 
 
 def main() -> None:

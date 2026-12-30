@@ -32,6 +32,21 @@ def test_a_whole_conversation():
     asyncio.run(run())
 
 
+def test_listening_to_a_person():
+    async def run():
+        async with Client(server) as c:
+            needs = {"refund": "get money back", "delivery": "know where an order is", "invoice": "get an invoice"}
+            err, one = await call(c, "hear", needs=needs, parts=[{"refund": 1, "delivery": .01, "invoice": .9}])
+            assert not err and sorted(one["step"]["ask"]) == ["invoice", "refund"] and "both" in one["guide"]
+            err, two = await call(c, "hear", needs=needs, parts=[dict.fromkeys(needs, .5)], confirmed=["refund", "invoice"], state=one["state"])
+            assert not err and sorted(two["attended"]) == ["invoice", "refund"]
+            err, card = await call(c, "card_from_conversation", state=two["state"], subject="person-1", person_agreed_to_share=True)
+            assert not err and {x["stated"] for x in card["claims"]} == {"refund", "invoice"}
+            assert (await call(c, "card_to_share", card=card))[0] is False
+            assert (await call(c, "hear", needs={"a": "", "b": ""}, parts=[{"a": 1, "b": 1}], state=one["state"]))[0] is True
+    asyncio.run(run())
+
+
 def test_versions_match():
     import json
     from pathlib import Path

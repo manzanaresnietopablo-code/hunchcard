@@ -32,3 +32,18 @@ test('decide', () => {
   assert.equal(decide(0.87, { harm: 5 }).action, 'ask');
   assert.equal(decide(1, { irreversible: true }).action, 'get_permission');
 });
+
+test('a whole conversation, the same as in Python', async () => {
+  const { Talk } = await import('./talk.js'), { turnPrompt } = await import('./reader.js');
+  const v = JSON.parse(readFileSync(new URL('../tests/talk_vectors.json', import.meta.url)));
+  for (const { needs, bar, usual, turns } of v.talks) {
+    const t = new Talk(needs, { atLeast: bar, usual });
+    for (const { reading, step, done, rank } of turns) {
+      const got = Object.fromEntries(Object.entries(t.hear(reading)).filter(([, x]) => x && x.length !== 0));
+      assert.deepEqual(got, step);
+      assert.deepEqual(t.done, done);
+      assert.equal(t.rank()[0][0], rank[0]); assert.ok(Math.abs(t.rank()[0][1] - rank[1]) < 1e-9);
+    }
+  }
+  for (const p of v.prompt) assert.equal(turnPrompt(p.message, p.needs, p.last, p.before), p.result);
+});

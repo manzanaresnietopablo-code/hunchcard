@@ -1,6 +1,37 @@
 # Adding Hunchcard to your agents
 
-You need three things: a list of hypotheses, a way to rate messages, and a list of agents you trust.
+## The short way: Listener
+
+If your AI talks to people, start here. Give it your needs and your model, and do what each step says.
+
+```python
+from hunchcard import Listener
+
+listener = Listener(NEEDS, my_model, channel=conversation_id)   # my_model takes a prompt and returns text
+step = listener.hear(text)
+```
+
+| In the step | What to do |
+|---|---|
+| `act` | Attend these needs now |
+| `ask` | Ask "is it X or Y, both, or something else?" |
+| `undo` | The person says that these were a mistake: take them back |
+| `again` | More about a need already attended |
+| `say` | `more`: ask for more details. `reword`: ask them to say it in other words. `person`: hand over to a person. `thanks`, `bye`, `ok` |
+
+`listener.guide(step)` puts the same in words, to add to the instructions of the model that writes the answer.
+
+- **Good definitions matter.** `NEEDS` is a dictionary with a short name and what it means. Say what does not count too: "lodge a complaint; being annoyed is not enough". Add one for anything else.
+- **Between two messages,** keep `listener.talk.to_dict()` and `listener.before`, and load the first with `Talk.from_dict`. That state is yours; to hand over, use `listener.talk.card(...)`.
+- **Without a language model,** use `Talk` alone and give it a `Reading` from your own classifier. In JavaScript it is the same: `js/talk.js` and `js/reader.js`.
+- **Tune it** with past conversations, read by the same model. In our tests 30 were enough, and it made a big difference:
+
+```python
+settings = tune(cases, usual={"refund": 30, "delivery": 70})   # cases: [(readings of each message, what they needed)]
+listener = Listener(NEEDS, my_model, **settings)
+```
+
+The rest of this guide is for working with cards yourself. You need three things: a list of hypotheses, a way to rate messages, and a list of agents you trust.
 
 ## 1. Choose the hypotheses
 
