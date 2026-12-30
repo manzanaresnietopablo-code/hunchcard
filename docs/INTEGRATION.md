@@ -24,7 +24,8 @@ step = listener.hear(text)
 - **Good definitions matter.** `NEEDS` is a dictionary with a short name and what it means. Say what does not count too: "lodge a complaint; being annoyed is not enough". Add one for anything else.
 - **Between two messages,** keep `listener.talk.to_dict()` and `listener.before`, and load the first with `Talk.from_dict`. That state is yours; to hand over, use `listener.talk.card(...)`.
 - **Without a language model,** use `Talk` alone and give it a `Reading` from your own classifier. In JavaScript it is the same: `js/talk.js` and `js/reader.js`.
-- **Tune it** with past conversations, read by the same model. In our tests 30 were enough, and it made a big difference:
+- **Let it learn.** Make one `Experience` for each model and pass it to every `Listener`. It learns from each answer and each complaint, and needs no labels. Keep `experience.to_dict()` between sessions; it only has counts. If several of your assistants use the same model, `merge` what they learned: each one is counted once, however many times you merge. Only merge from AIs that you trust.
+- **Or tune it** with past conversations, if you have them labelled, read by the same model. In our tests 30 were enough, and it made a big difference:
 
 ```python
 settings = tune(cases, usual={"refund": 30, "delivery": 70})   # cases: [(readings of each message, what they needed)]

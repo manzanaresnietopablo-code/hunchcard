@@ -12,7 +12,7 @@ from .talk import step_dict
 def exam(argv: list[str]) -> int:
     from .exam import compare, report
     from .reader import connect
-    p = argparse.ArgumentParser(prog="hunchcard exam", description="55 simulated customers for your model, alone and with Hunchcard. It makes about 350 calls.")
+    p = argparse.ArgumentParser(prog="hunchcard exam", description="61 simulated customers for your model, alone and with Hunchcard. It makes about 400 calls.")
     p.add_argument("--url", required=True, help="a service with /chat/completions, up to there: https://example.com/v1")
     p.add_argument("--model", required=True)
     p.add_argument("--key-env", default="AI_KEY", help="the environment variable with your key (AI_KEY). Never write the key in the command")

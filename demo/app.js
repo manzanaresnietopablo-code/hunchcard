@@ -41,7 +41,7 @@ const T = {
     xh: 'Put it on the ropes', xpC: 'Simulated customers who get angry, change their mind, ask for several things or answer “both”. Claude helps them twice: deciding by itself and with Hunchcard. It uses part of your allowance.', xpS: 'Simulated customers who get angry, change their mind, ask for several things or answer “both”. The small program reads.', xgo: n => `Short exam (${n})`, xall: n => `Full (${n})`, xstop: 'Stop', xcopy: 'Copy the result', copied: 'Copied', xsum: (g, n, w) => `${g} of ${n} solved. ${w ? `It decided wrongly ${w} time${w > 1 ? 's' : ''}.` : 'It never decided wrongly.'}`, xerr: 'The exam has stopped: Claude is not answering now.', got: { solved: 'solved', person: 'passed to a person', lost: 'not solved' }, wants: 'They needed', way: { alone: 'Claude alone', card: 'Claude with Hunchcard' }, xrow: (g, n, w, q) => `${g} of ${n} solved, ${w} wrong decisions, ${q} questions per customer.`, same: 'Points put it all together: +1 if solved, −3 for a wrong decision and −0.3 for a question.', pts: 'points',
   },
 };
-const SHORT = [0, 1, 4, 6, 9, 11, 15, 17, 19, 22, 27, 33, 34, 38, 41, 44]; // a case of each kind for the short exam
+const SHORT = [0, 1, 4, 6, 9, 11, 15, 17, 19, 22, 27, 33, 34, 38, 41, 44, 55]; // a case of each kind for the short exam
 
 let sample = null, useClaude = false, L = (navigator.language || 'es').startsWith('es') ? 'es' : 'en', t;
 let talk, naive, said, led, run = 0, busy = false;
@@ -159,7 +159,7 @@ async function examine(which) {
   if (total.card.of) { if (withClaude) { for (const w of ways) { const r = total[w]; line(`${t.way[w]}: ${n(r.points)} ${t.pts}. ${t.xrow(r.good, r.of, r.wrong, n(r.asks / r.of))}`); } line(t.same); } else line(t.xsum(total.card.good, total.card.of, total.card.wrong)); }
   $('stop').hidden = true; $('copy').hidden = !rows.length; $('go').disabled = $('all').disabled = false;
   const short = l => Object.fromEntries(Object.entries(l).filter(([, v]) => v > .02).map(([k, v]) => [k, +v.toFixed(2)]));
-  report = JSON.stringify({ version: '0.7', reader: withClaude ? 'claude' : 'small', total, cases: rows.sort((a, b) => a.i - b.i).map(r => ({ i: r.i, way: r.way, r: r.result, w: r.wrong, q: r.asks, log: r.log.map(({ text, reading: x, out }) => ({ t: text, p: x?.parts.map(p => short(p.like)), y: x?.yes, n: x?.no, k: x?.kind || undefined, act: out.act, ask: out.ask ?? undefined, undo: out.undo.length ? out.undo : undefined, say: out.say ?? undefined })) })) });
+  report = JSON.stringify({ version: '0.8', reader: withClaude ? 'claude' : 'small', total, cases: rows.sort((a, b) => a.i - b.i).map(r => ({ i: r.i, way: r.way, r: r.result, w: r.wrong, q: r.asks, log: r.log.map(({ text, reading: x, out }) => ({ t: text, p: x?.parts.map(p => short(p.like)), y: x?.yes, n: x?.no, k: x?.kind || undefined, act: out.act, ask: out.ask ?? undefined, undo: out.undo.length ? out.undo : undefined, say: out.say ?? undefined })) })) });
 }
 $('go').onclick = () => examine(SHORT); $('all').onclick = () => examine(CASES.map((_, i) => i)); $('stop').onclick = () => { exam++; $('stop').hidden = true; $('go').disabled = $('all').disabled = false; };
 $('copy').onclick = async () => {

@@ -67,6 +67,13 @@ export const CASES = [
   // long
   ['long', { goals: ['refund'], says: ['Buenas, os cuento: compré una cafetera para mi madre por su cumpleaños, la abrimos el domingo con toda la familia y resulta que no calienta el agua. Ya la hemos vuelto a meter en la caja. ¿Qué hacemos?'], more: { refund: ['no queremos otra, queremos el dinero'] } }],
   ['long', { goals: ['address'], says: ['Hi! So I ordered a lamp last night, and this morning I got the keys to my new flat a week early, which is great, but the lamp is going to the old one. Can you sort it out?'], more: { address: ['send it to my new address'] }, en: 1 }],
+  // asks for something in plain words while the agent is still busy with older hints. The first one happened to a real person
+  ['clear', { goals: ['human'], allow: ['change', 'refund', 'complaint'], says: ['me han llegado las zapatillas rotas', 'no sé si cambiarlas o devolverlas', 'Me parece muy desafortunado y me gustaría hablar con el jefe'], more: { human: ['que quiero hablar con el jefe'] } }],
+  ['clear', { goals: ['cancel'], allow: ['delivery'], says: ['¿dónde está mi pedido?', 'siempre llega tarde', 'mira, quiero cancelar el pedido y ya está'], more: { cancel: ['cancelad el pedido'] } }],
+  ['clear', { goals: ['refund'], allow: ['delivery'], says: ['my order is late', 'this is the third time', 'I want my money back now'], more: { refund: ['give me my money back'] }, en: 1 }],
+  ['clear', { goals: ['human'], allow: ['payment'], says: ['me habéis cobrado de más', 'eran 45 y me habéis cobrado 60', 'ponme con tu supervisor'], more: { human: ['quiero hablar con un responsable'] } }],
+  ['clear', { goals: ['human'], allow: ['change', 'refund'], says: ['the size is wrong', 'it does not fit at all', 'let me speak to your manager'], more: { human: ['get me your manager'] }, en: 1 }],
+  ['clear', { goals: ['complaint'], allow: ['change', 'refund'], says: ['el vestido es de otra talla', 'otra vez lo mismo que el mes pasado', 'quiero poner una reclamación'], more: { complaint: ['una reclamación, por favor'] } }],
 ];
 
 // The rival: the same model decides by itself, with the whole conversation in front of it and told what each thing costs.

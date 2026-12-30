@@ -1,4 +1,4 @@
-"""An exam that any AI can take, alone and with Hunchcard: 55 simulated customers who answer as people do.
+"""An exam that any AI can take, alone and with Hunchcard: 61 simulated customers who answer as people do.
 
     export AI_KEY=...
     hunchcard exam --url https://example.com/v1 --model name-of-the-model

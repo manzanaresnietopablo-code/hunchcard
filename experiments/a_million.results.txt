@@ -1,0 +1,37 @@
+1,000,000 situations, 3 ways, 388 s
+                     solved   person  wrong per 100  questions   points
+0.7                   90.7%      7.0%            4.8       1.60    0.283
+this version          93.5%      4.6%            5.4       1.13    0.435
+with experience       93.6%      4.5%            5.5       1.07    0.448
+
+Broken rules (times)
+  ignores what was asked for in plain words {"0.7":312301,"with experience":211}
+  asks about something already attended {"0.7":294619}
+  attends the same thing twice {"0.7":16}
+
+Points by kind of situation
+  changes their mind: false              0.7 0.29   this version 0.44   with experience 0.46
+  changes their mind: true               0.7 0.07   this version 0.28   with experience 0.30
+  ignores questions: 0                   0.7 0.34   this version 0.46   with experience 0.47
+  ignores questions: 0.1                 0.7 0.30   this version 0.45   with experience 0.46
+  ignores questions: 0.4                 0.7 0.15   this version 0.37   with experience 0.39
+  keeps quiet when it is wrong: 0        0.7 0.28   this version 0.43   with experience 0.44
+  keeps quiet when it is wrong: 0.3      0.7 0.28   this version 0.44   with experience 0.45
+  keeps quiet when it is wrong: 1        0.7 0.29   this version 0.44   with experience 0.46
+  needs: 0                               0.7 1.00   this version 1.00   with experience 1.00
+  needs: 1                               0.7 0.37   this version 0.49   with experience 0.50
+  needs: 2                               0.7 0.08   this version 0.29   with experience 0.31
+  needs: 3                               0.7 -0.32   this version 0.05   with experience 0.09
+  reader right: 0.55                     0.7 0.13   this version 0.26   with experience 0.25
+  reader right: 0.7                      0.7 0.24   this version 0.38   with experience 0.37
+  reader right: 0.8                      0.7 0.31   this version 0.46   with experience 0.46
+  reader right: 0.9                      0.7 0.35   this version 0.52   with experience 0.54
+  reader right: 0.97                     0.7 0.38   this version 0.56   with experience 0.61
+  speaks plainly: 0                      0.7 0.25   this version 0.25   with experience 0.27
+  speaks plainly: 0.2                    0.7 0.27   this version 0.44   with experience 0.45
+  speaks plainly: 0.5                    0.7 0.30   this version 0.57   with experience 0.58
+  speaks plainly: 1                      0.7 0.34   this version 0.66   with experience 0.66
+  sure of itself: 0.02                   0.7 0.38   this version 0.47   with experience 0.49
+  sure of itself: 0.1                    0.7 0.30   this version 0.41   with experience 0.44
+  sure of itself: 0.3                    0.7 0.26   this version 0.42   with experience 0.43
+  sure of itself: 0.6                    0.7 0.19   this version 0.44   with experience 0.44

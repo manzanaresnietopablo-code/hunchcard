@@ -11,8 +11,10 @@ from typing import Any, Iterable
 
 from .card import Card, CardError, Claim, Consent, Evidence
 from .decide import decide
+from .experience import Experience
 from .trust import Trust
 
+ELSE = .25  # how likely another need must be to ask about it when the message seems to be about one already attended
 STAY = 0.85  # once a need is attended, how likely the next message is still about it. Chosen in experiments/whole_conversations.py
 KINDS = ("", "thanks", "bye")
 
@@ -23,11 +25,13 @@ class Reading:
 
     parts: for each different thing in the message, how expected the message is under each need (0.01 to 1).
     yes, no: the needs that the person confirms or rejects when they answer the last question.
+    clear: the needs that the message asks for in plain words ("let me speak to your boss"). They go before any guess.
     """
     parts: list[dict[str, float]] = field(default_factory=list)
     yes: list[str] = field(default_factory=list)
     no: list[str] = field(default_factory=list)
     kind: str = ""
+    clear: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -55,9 +59,10 @@ def _top(like: dict[str, float]) -> str:
 
 
 class Talk:
-    def __init__(self, needs: Iterable[str], *, by: str = "agent", channel: str = "", trust: Trust | None = None, usual: dict[str, float] | None = None, harm: float = 3, at_least: float | None = None):
+    def __init__(self, needs: Iterable[str], *, by: str = "agent", channel: str = "", trust: Trust | None = None, usual: dict[str, float] | None = None, harm: float = 3, at_least: float | None = None, experience: Experience | None = None):
         """`harm`: how many times worse a mistake is than a success is good. `at_least` replaces it
-        with a bar of yours. `usual`: how often people need each thing, if you know it. `channel`: a name for this conversation, so that its messages are not taken for those of another."""
+        with a bar of yours. `usual`: how often people need each thing, if you know it. `channel`: a name for this conversation, so that its messages are not taken for those of another.
+        `experience`: shared by all your conversations, it learns from the answers how often a hunch is right."""
         self.needs = list(dict.fromkeys(needs))
         if len(self.needs) < 2:
             raise CardError("a conversation needs at least two things that the person may need")
@@ -66,6 +71,8 @@ class Talk:
         if not all(0 < v < float("inf") for v in w.values()):
             raise CardError("`usual` must give every need a number above 0")
         self.usual = {k: v / sum(w.values()) for k, v in w.items()}
+        self.experience = experience
+        self.bet: list[tuple[str, float | None, bool]] = []  # hunches to be settled by the next message: need, confidence (None if asked for clearly), something was attended before
         self.claim, self.waiting, self.closed = self._fresh(), [], []
         self.done: list[str] = []
         self.last: dict[str, list[str]] = {}
@@ -82,6 +89,17 @@ class Talk:
     def _add(self, claim: Claim, id: str, like: dict[str, float], note: str = "-") -> None:
         claim.observe(Evidence(id, self.by, note, like))
 
+    def _sure(self, p: float) -> float:
+        return p if self.experience is None else self.experience.sure(p, bool(self.done))
+
+    def _learn(self, yes: list[str], no: list[str], asked: list[str]) -> None:
+        """What was asked is settled by the answer. What was done, by a complaint or by its absence."""
+        for k, p, later in self.bet:
+            if self.experience is not None and (k not in asked or yes or no):
+                right = k in yes or (k not in asked and k not in no)
+                self.experience.note_clear(right) if p is None else self.experience.note(p, right, later)
+        self.bet = []
+
     def hear(self, r: Reading) -> Step:
         for p in r.parts:
             if set(p) != set(self.needs):
@@ -94,6 +112,9 @@ class Talk:
         said = [*asked, *told]
         no = [k for k in dict.fromkeys(r.no) if k in said]
         yes = [k for k in dict.fromkeys(r.yes) if k in said and k not in no]
+
+        self._learn(yes, no, asked)
+        before = bool(self.done)
 
         # the person's word goes first
         for k in no:
@@ -119,8 +140,32 @@ class Talk:
             self.closed.append(self.claim)
             self.claim = self._fresh(k)
 
-        # then, what the message suggests. What only repeats the answer adds nothing
-        news = [p for p in r.parts if not _flat(p) and _top(p) not in yes]
+        # then, what they ask for in plain words: older hints must not bury it
+        clear, unsure = {}, []
+        for k in dict.fromkeys(r.clear):
+            part = next((p for p in r.parts if p.get(k, 0) >= .5), None)
+            if part is None or k in yes or k in no:
+                continue  # the reader contradicts itself, or this is already settled
+            clear[k] = part
+            c, known = self._fresh(), dict(self.rank())[k]
+            self._add(c, id, part)
+            if k in self.done:
+                settle(k)
+            elif (.95 if self.experience is None else self.experience.sure_clear()) >= self.bar - 1e-9:
+                c.correct(k, by=self.by)
+                settle(k)
+                self.closed.append(c)
+                self.bet.append((k, None, before))
+                if not self.claim.evidence or known >= .12:  # it settles the doubt there was
+                    self.claim = self._fresh(k)
+            else:
+                unsure.append(k)
+                self.bet.append((k, None, before))
+                self.waiting += [self.claim] if self.claim.evidence else []
+                self.claim = c
+
+        # last, what the message suggests. What only repeats the answer adds nothing
+        news = [p for p in r.parts if not _flat(p) and _top(p) not in yes and p not in clear.values()]
         if news:
             top = self.rank()[0][0] if self.claim.evidence else None
             i = next((j for j, p in enumerate(news) if _top(p) == top), 0)
@@ -132,9 +177,13 @@ class Talk:
         pending = []
         for c in [self.claim, *self.waiting]:
             k, p = self.rank(c)[0]
-            if p >= self.bar - 1e-9:
+            if k in out.undo:  # they have just said that it was a mistake
+                continue
+            if (p if k in self.done else self._sure(p)) >= self.bar - 1e-9:
                 if c.evidence and (news or c is not self.claim):
                     new = k not in self.done
+                    if new:
+                        self.bet.append((k, p, before))
                     settle(k)
                     if new:
                         self.closed.append(c)
@@ -154,26 +203,30 @@ class Talk:
         if now is not None and now is not self.claim:
             self.waiting = [c for c in self.waiting if c is not now] + ([self.claim] if self.claim.evidence and useful(self.claim) else [])
             self.claim = now
-        if now is not None and (news or no or yes or not r.kind):
+        if unsure:
+            out.ask = [k for k in unsure if k not in self.done][:2]
+        elif now is not None and (news or not clear and (no or yes or not r.kind)):
             ranked = self.rank()
-            left = [(k, p) for k, p in ranked if k not in self.done or k == ranked[0][0]]
-            options = [k for i, (k, p) in enumerate(left) if not i or p >= .12][:2]  # never three: "both" would be a riddle
-            if options[0] in self.done and len(options) == 1:
-                out.again = out.again or options[0]
-            else:
+            # what is already attended is not asked again
+            left = [(k, p) for k, p in ranked if k not in self.done]
+            options = [k for i, (k, p) in enumerate(left) if p >= (.12 if i else ELSE if ranked[0][0] in self.done else 0)][:2]  # never three: "both" would be a riddle
+            if options:
                 out.ask = options
+                self.bet.append((options[0], left[0][1], before))
+            else:
+                out.again = out.again or ranked[0][0]
         hints = [_top(e.likelihood) for e in self.claim.evidence[-3:]]
         if out.again and news and not out.act and not out.ask and len(hints) == 3 and len(set(hints)) == 1 and hints[0] not in self.done:
             out.again, out.ask = None, hints[:1]  # three times in a row it sounded like something else
         if out.act:
             self.tries = 0
-        if news or out.act:
+        if news or clear:
             self.blanks = 0
         if out.ask:
             self.tries += not out.act
             if self.tries > 3:
                 out.ask, out.say = [], "person"
-            elif asked and set(out.ask) == set(asked) and not news:
+            elif asked and set(out.ask) == set(asked) and not news and not clear:
                 out.ask, out.say = [], "reword"
         elif not out.act and not out.again:
             if r.kind:
@@ -196,16 +249,17 @@ class Talk:
     def to_dict(self) -> dict[str, Any]:
         """The state between two messages, for servers that keep nothing. It is yours: hand over a card() instead."""
         return {"needs": self.usual, "by": self.by, "channel": self.channel, "bar": self.bar, "claim": asdict(self.claim), "waiting": [asdict(c) for c in self.waiting],
-                "closed": [asdict(c) for c in self.closed], "done": self.done, "last": self.last, "tries": self.tries, "blanks": self.blanks, "n": self.n}
+                "closed": [asdict(c) for c in self.closed], "done": self.done, "last": self.last, "tries": self.tries, "blanks": self.blanks, "n": self.n, "bet": [list(b) for b in self.bet]}
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any], *, trust: Trust | None = None) -> "Talk":
+    def from_dict(cls, d: dict[str, Any], *, trust: Trust | None = None, experience: Experience | None = None) -> "Talk":
         try:
-            t = cls(d["needs"], usual=d["needs"], by=d["by"], channel=d["channel"], trust=trust, at_least=float(d["bar"]))
+            t = cls(d["needs"], usual=d["needs"], by=d["by"], channel=d["channel"], trust=trust, at_least=float(d["bar"]), experience=experience)
             t.claim = _load(d["claim"])
             t.waiting, t.closed = ([_load(c) for c in d[k]] for k in ("waiting", "closed"))
             t.done = [k for k in d["done"] if k in t.needs]
             t.last = {k: [x for x in d["last"].get(k, []) if x in t.needs] for k in ("asked", "told") if k in d["last"]}
+            t.bet = [(k, None if p is None else min(1.0, max(0.0, float(p))), bool(later)) for k, p, later in d.get("bet", []) if k in t.needs]
             t.tries, t.blanks, t.n = (int(d[k]) for k in ("tries", "blanks", "n"))
         except (KeyError, TypeError, ValueError, AttributeError) as e:
             raise CardError(f"this is not the state of a conversation: {e}") from None

@@ -34,10 +34,10 @@ test('decide', () => {
 });
 
 test('a whole conversation, the same as in Python', async () => {
-  const { Talk } = await import('./talk.js'), { turnPrompt } = await import('./reader.js');
+  const { Talk } = await import('./talk.js'), { Experience } = await import('./experience.js'), all = new Experience(), { turnPrompt } = await import('./reader.js');
   const v = JSON.parse(readFileSync(new URL('../tests/talk_vectors.json', import.meta.url)));
-  for (const { needs, bar, usual, turns } of v.talks) {
-    const t = new Talk(needs, { atLeast: bar, usual });
+  for (const { needs, bar, usual, shared, turns } of v.talks) {
+    const t = new Talk(needs, { atLeast: bar, usual, experience: shared ? all : null });
     for (const { reading, step, done, rank } of turns) {
       const got = Object.fromEntries(Object.entries(t.hear(reading)).filter(([, x]) => x && x.length !== 0));
       assert.deepEqual(got, step);
@@ -45,5 +45,13 @@ test('a whole conversation, the same as in Python', async () => {
       assert.equal(t.rank()[0][0], rank[0]); assert.ok(Math.abs(t.rank()[0][1] - rank[1]) < 1e-9);
     }
   }
+  const { w, ...kept } = v.experience;
+  const { others, ...own } = kept, mine = JSON.parse(JSON.stringify(all));
+  assert.deepEqual([mine.seen, mine.clear], [own.seen, own.clear]);
+  const again = new Experience(kept);
+  assert.deepEqual(JSON.parse(JSON.stringify(again.merge(new Experience(kept)))), kept);
+  all.by = kept.by; for (const [by, x] of Object.entries(others)) all.merge(new Experience({ by, ...x }));
+  for (const e of [all, again]) w.forEach((x, i) => assert.ok(Math.abs(e.w[i] - x) < 1e-6));
+  assert.throws(() => new Experience({ by: 'x', seen: [[1, 0, 5, 2]], clear: [0, 0] }));
   for (const p of v.prompt) assert.equal(turnPrompt(p.message, p.needs, p.last, p.before), p.result);
 });

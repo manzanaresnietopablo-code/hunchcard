@@ -25,7 +25,7 @@ import replication
 from changing_needs import load, load_multiwoz, reader, split
 from customer_service import load as customers
 
-from hunchcard import Reading, Step, Talk, Trust
+from hunchcard import Experience, Reading, Step, Talk, Trust
 from hunchcard.practice import BARS, WEIGHTS, rehearse
 from hunchcard.talk import _flat
 
@@ -127,6 +127,60 @@ def main(abcd, sgd, multiwoz, taskmaster):
     table("Taskmaster-2", None, test, prior, same)
 
 
+def average(seen):
+    m = np.mean(seen)
+    return f"{m:.2f} ±{1.96 * np.std(seen) / len(seen) ** .5:.2f}"
+
+
+def learning(abcd, sgd, multiwoz, taskmaster):
+    """Without labelled conversations: does Talk learn from the answers, and can a new AI start with what others learned?"""
+    one = lambda people: [[(t, n) for t in m] for m, n in people]
+    d, (learn, _, spoken) = customers(abcd), replication.load(taskmaster)
+    data = {"ABCD": study(one(d["train"]), one(d["test"])), "SGD": study(load(sgd, "train"), load(sgd, "test")),
+            "MultiWOZ": study(load_multiwoz(multiwoz, "train"), load_multiwoz(multiwoz, "test")), "Taskmaster-2": study(one(learn), one(spoken))}
+
+    def follow(title, order, experience, seed, quiet=0.0):
+        prior, (people,) = data[title]
+        rng = random.Random(seed)
+        return np.array([rehearse(Talk(prior, usual=prior, experience=experience), *people[i], rng, quiet=quiet) for i in order], float)
+
+    def shuffled(title, seed, n=None):
+        return random.Random(seed).sample(range(len(data[title][1][0])), n or min(1000, len(data[title][1][0])))
+
+    print("\nLearning from the answers, points per customer. Ten random orders of up to 1,000 conversations\n"
+          f"{'':14}{'without':>14}{'first 100':>14}{'100 to 300':>14}{'after 300':>14}{'solved':>9}{'wrong per 100':>15}{'questions':>11}   half of the mistakes get no complaint")
+    grown = {}
+    for title in data:
+        plain, got, silent = [], [], []
+        for seed in range(10):
+            order, e = shuffled(title, seed), Experience(title)
+            plain.append(follow(title, order, None, seed))
+            got.append(follow(title, order, e, seed))
+            silent.append(follow(title, order, Experience(title), seed, quiet=.5))
+            if not seed:
+                grown[title] = e
+        late, quiet = np.concatenate([g[300:] for g in got]), np.concatenate([g[300:] for g in silent])
+        cells = [average(points(np.concatenate(x))) for x in (plain, [g[:100] for g in got], [g[100:300] for g in got], [g[300:] for g in got])]
+        print(f"{title:14}" + "".join(f"{c:>14}" for c in cells) + f"{late[:, 0].mean():9.1%}{100 * late[:, 1].mean():15.1f}{late[:, 2].mean():11.2f}   {average(points(quiet))}, {100 * quiet[:, 1].mean():.1f} wrong", flush=True)
+
+    print("\nThe first 30 conversations of a new AI, points per customer. 40 draws. The others learned in the other three sets\n"
+          f"{'':14}{'from nothing':>16}{'with the others':>18}{'one of them lies':>18}")
+    for title in data:
+        rows = {k: [] for k in ("alone", "others", "liar")}
+        for seed in range(40):
+            order = shuffled(title, 100 + seed, 30)
+            rest = [Experience.from_dict(grown[k].to_dict()) for k in data if k != title]
+            liar = Experience("liar")
+            liar.seen = {(z, later): [n if z < 0 else 0, n] for z, n in ((-8, 1000), (0, 1000), (8, 1000)) for later in (0, 1)}  # the less sure, the more right
+            liar._update()
+            for name, friends in (("alone", []), ("others", rest), ("liar", [*rest[:2], liar])):
+                e = Experience("new")
+                for f in friends:
+                    e.merge(f)
+                rows[name].append(points(follow(title, order, e, seed)))
+        print(f"{title:14}" + "".join(f"{average(np.concatenate(rows[k])):>{n}}" for k, n in (("alone", 16), ("others", 18), ("liar", 18))), flush=True)
+
+
 def how_many(abcd, sgd, multiwoz, taskmaster):
     """How many past conversations does tuning need? Forty draws of each size."""
     one = lambda people: [[(t, n) for t in m] for m, n in people]
@@ -148,3 +202,4 @@ def how_many(abcd, sgd, multiwoz, taskmaster):
 if __name__ == "__main__":
     main(*sys.argv[1:])
     how_many(*sys.argv[1:])
+    learning(*sys.argv[1:])

@@ -54,9 +54,10 @@ Answer only with JSON:
 "parts": what the last message says about the need. Exactly one part, unless it clearly asks for several different things: then one part for each, at most 3. Each part has every need as a key and, as its value, how expected this message would be if that were what they need, from 0.01 to 1. Rate each one on its own; they do not add up to 1. Use 0.01 when it does not fit at all. If the message says nothing about the need (a greeting, thanks, "I have a problem", "and another thing", "both"), give all of them 0.5. Mind what they say they do NOT want, and irony.
 "yes": only if they are answering the assistant: the needs, among the ones it mentioned, that they confirm. "Both" confirms them all; "the first one" confirms the first. Otherwise [].
 "no": the same with the ones they reject ("neither", "that's not it", "no, better..."). Otherwise [].
+"clear": the needs that the last message asks for in plain words, so that nobody would doubt it ("I want my money back", "let me speak to your boss"). Rate them high in "parts" too. Not hints, not something that could mean two things, and not what they do NOT want. Otherwise [].
 "kind": "thanks", "bye" or "".
 
-{{"parts": [{{{example}}}], "yes": [], "no": [], "kind": ""}}"""
+{{"parts": [{{{example}}}], "yes": [], "no": [], "clear": [], "kind": ""}}"""
 
 
 def turn_prompt(message: str, needs: dict[str, str], last: dict[str, list[str]], before: list[str] = ()) -> str:
@@ -74,11 +75,11 @@ def turn_reading(reply: str, needs: dict[str, str]) -> Reading:
         if not parts or not all(math.isfinite(v) for p in parts for v in p.values()):
             raise ValueError("no usable parts")
         known = lambda x: [k for k in x if k in needs] if isinstance(x, list) else []
-        yes, no = known(d.get("yes")), known(d.get("no"))
+        yes, no, clear = known(d.get("yes")), known(d.get("no")), known(d.get("clear"))
     except (ValueError, KeyError, TypeError, AttributeError) as e:
         raise CardError(f"the model did not return a usable reading: {e}") from None
     kind = d.get("kind")
-    return Reading([{k: min(1.0, max(.01, v)) for k, v in p.items()} for p in parts], yes, no, kind if kind in KINDS else "")
+    return Reading([{k: min(1.0, max(.01, v)) for k, v in p.items()} for p in parts], yes, no, kind if kind in KINDS else "", clear)
 
 
 class Listener:

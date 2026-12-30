@@ -67,7 +67,7 @@ CONCEPTS={
     "place": "direccion calle piso portal domicilio casa puerta postal address street house home flat apartment door postcode",
     "paper": "factur recib ticket tique comprobante justificante invoice receipt bill",
     "tax": "iva nif cif hacienda fiscal autonomo empresa gestor vat tax company accountant",
-    "person": "persona humano alguien agente operador encargado responsable jefe person human someone somebody agent representative manager",
+    "person": "persona humano alguien agente operador encargado responsable jefe person human someone somebody agent representative manager supervisor gerente boss",
     "machine": "robot maquina bot machine",
     "phone": "telefono llam phone call",
     "rage": "vergue harto estafa timo desastre inutil indign ladron sinverg maleduc fatal pesim malisim disgrace awful terrible useless scam worst rude joke",

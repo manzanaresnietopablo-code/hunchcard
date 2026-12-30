@@ -3,6 +3,7 @@
 // ModelReader asks a language model.
 const DENIED = /^(no (lo )?(quiero|necesito|busco|es|canceles|anules|cambies)|i dont (want|need)|its not|it is not|not a|dont)\b/;
 const BREAK = /[,.;:!?\n]+|\b(?:solo|sino|pero|but|just)\b/;
+const PLAIN = /\b(quiero|quisiera|querria|me gustaria|necesito|exijo|dame|dadme|ponme|pasame|mandame|mandadme|devolvedme|cancelad|cancela|anulad|i want|i need|id like|i would like|let me|give me|get me|send me|put me through|cancel|please)\b/; // asks for it in plain words
 const TALK = ['none', 'thanks', 'bye'], MOODS = ['calm', 'upset', 'worried', 'happy'];
 const best = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
 const level = (names, g) => { const l = names.map(g), m = Math.max(...l); return Object.fromEntries(names.map((k, i) => [k, Math.min(1, Math.max(.01, l[i] / m))])); };
@@ -52,9 +53,9 @@ export class SmallReader {
     if (asked.length > 1) {
       if (has(/\b(las dos|los dos|ambas|ambos|las tres|todo eso|both|all of (it|them|those))\b/) && !has(/\b(ninguna|ninguno|ni|neither)\b/)) return { yes: asked, only: short };
       if (has(/^(ninguna|ninguno|neither|none)\b|\bni una ni otra\b|\bnada de eso\b/)) return { no: asked, only: short };
-      if (has(/\b(primera|primero|the first|first one|former)\b/)) return { yes: [asked[0]], only: short };
-      if (has(/\b(segunda|segundo|the second|second one|latter)\b/)) return { yes: [asked[1]], only: short };
-      if (has(/\b(tercera|tercero|the third|third one|la ultima|lo ultimo|the last one)\b/)) return { yes: [asked.at(-1)], only: short };
+      if (has(/\b(primera|primero|the first|first one|former)\b(?! (time|vez|dia|day|week|semana))/)) return { yes: [asked[0]], only: short };
+      if (has(/\b(segunda|segundo|the second|second one|latter)\b(?! (time|vez|dia|day|week|semana))/)) return { yes: [asked[1]], only: short };
+      if (has(/\b(la ultima|lo ultimo|the last one)\b(?! (vez|time))/)) return { yes: [asked.at(-1)], only: short };
     } else if (has(/^(si|sip|claro|exacto|eso|eso es|correcto|efectivamente|yes|yep|yeah|exactly|correct|right)\b/) && asked.length) return { yes: said, only: short };
     if (has(/^(no|nop|que va|nope)( gracias)?\s*([,.;!]|$)|^no,? (es|era|eso|no es|its not|thats not)\b|\b(no es eso|no era eso|te equivocas|thats not it|thats wrong|you got it wrong)\b/)) return { no: said, only: t.split(' ').length <= 4 };
     return {};
@@ -70,8 +71,18 @@ export class SmallReader {
       for (const h of halves.map(h => this.part(h))) if (h.sure > .5 && !got.some(g => g.best === h.best)) got.push(h);
       if (got.length > 1) parts = got.slice(0, 3);
     }
+    // what they ask for in plain words: from "I want" on, read on its own
+    const clear = [];
+    if (!only) for (const x of clean(s).split(BREAK)) {
+      const at = x.search(PLAIN);
+      if (at < 0 || DENIED.test(x.trim()) || /\b(di|dile|dice|dijo|say|says|said|told)\b/.test(x.slice(0, at))) continue; // nor what somebody else said
+      const g = this.part(x.slice(at)), k = g.best;
+      if (g.sure < .75 || TALK.includes(k) || yes.includes(k) || no.includes(k) || clear.includes(k)) continue;
+      clear.push(k);
+      if (!parts.some(p => p.like[k] >= .5)) parts = [{ ...parts[0], like: { ...parts[0].like, [k]: 1 } }, ...parts.slice(1)];
+    }
     const kind = all.p.thanks > .5 ? 'thanks' : all.p.bye > .5 ? 'bye' : '';
-    return { parts: only ? [] : parts, yes, no, kind, mood: level(MOODS, k => .12 + q[k] / share[k]), clue: parts.flatMap(p => p.clue), lead: '' };
+    return { parts: only ? [] : parts, yes, no, clear, kind, mood: level(MOODS, k => .12 + q[k] / share[k]), clue: parts.flatMap(p => p.clue), lead: '' };
   }
 }
 
@@ -84,7 +95,7 @@ export const NEEDS = {
   payment: 'something about paying or a charge: charged twice, too much, card rejected',
   invoice: 'get or correct an invoice, a receipt or a proof of purchase',
   complaint: 'lodge a complaint, or report how the staff treated them. Being annoyed is NOT enough',
-  human: 'talk to a person instead of an AI',
+  human: 'talk to a person: an employee, a manager or the boss',
   other: 'anything else: opening hours, stock, warranty, their account, jobs, or things a shop does not deal with',
 };
 const KEYS = Object.keys(NEEDS);
@@ -110,11 +121,12 @@ Answer with JSON:
   "clue": up to 3 words or short phrases copied exactly from the message.
 "yes": only if they are answering the assistant: the needs, among the ones it mentioned, that they confirm. "Both" confirms them all; "the first one" confirms the first. Otherwise [].
 "no": the same with the ones they reject ("neither", "that's not it", "no, better..."). Otherwise [].
+"clear": the needs that the last message asks for in plain words, so that nobody would doubt it ("I want my money back", "let me speak to your boss"). Rate them high in "need" too. Not hints, not something that could mean two things, and not what they do NOT want. Otherwise [].
 "mood": how expected would this message be from someone "calm", "upset", "worried" or "happy", from 0.01 to 1. A plain request is calm.
 "kind": "thanks", "bye" or "".
 "lead": one short, natural sentence in ${this.language()}, at most 10 words, only if they tell something unpleasant or happy for the first time. Do not repeat what they said, ask, promise or mention what will be done. Usually "".
 
-{"parts":[{"need":{"cancel":0.5,...},"clue":[]}],"yes":[],"no":[],"mood":{"calm":0.5,"upset":0.5,"worried":0.5,"happy":0.5},"kind":"","lead":""}`;
+{"parts":[{"need":{"cancel":0.5,...},"clue":[]}],"yes":[],"no":[],"clear":[],"mood":{"calm":0.5,"upset":0.5,"worried":0.5,"happy":0.5},"kind":"","lead":""}`;
   }
 
   /** Nothing that the model writes is trusted: numbers are limited, and names and clues must exist. */
@@ -123,7 +135,7 @@ Answer with JSON:
     if (!Array.isArray(o?.parts) || !o.parts.length) throw new Error('the model gave no parts');
     const list = x => (Array.isArray(x) ? x : []).filter(k => KEYS.includes(k));
     const parts = o.parts.slice(0, 3).map(p => ({ like: Object.fromEntries(KEYS.map(k => [k, num(p?.need?.[k])])), clue: (Array.isArray(p?.clue) ? p.clue : []).filter(c => typeof c === 'string' && c.length > 1 && s.includes(c)).slice(0, 3) }));
-    return { parts, yes: list(o.yes), no: list(o.no), mood: Object.fromEntries(MOODS.map(k => [k, num(o.mood?.[k])])), kind: ['thanks', 'bye'].includes(o.kind) ? o.kind : '',
+    return { parts, yes: list(o.yes), no: list(o.no), clear: list(o.clear), mood: Object.fromEntries(MOODS.map(k => [k, num(o.mood?.[k])])), kind: ['thanks', 'bye'].includes(o.kind) ? o.kind : '',
       clue: parts.flatMap(p => p.clue), lead: typeof o.lead === 'string' ? o.lead.slice(0, 120) : '' };
   }
 }

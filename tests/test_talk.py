@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from hunchcard import Card, CardError, Listener, Reading, Talk, connect, tune
+from hunchcard import Card, CardError, Experience, Listener, Reading, Talk, connect, tune
 from hunchcard import exam
 from hunchcard.cli import main
 from hunchcard.reader import guide, turn_prompt, turn_reading
@@ -18,16 +18,63 @@ def rate(*ks, no=0.05):
 
 
 def test_same_steps_as_javascript_and_state_can_travel():
+    shared = Experience("a")
     for v in VECTORS["talks"]:
-        t = Talk(v["needs"], at_least=v["bar"], usual=v["usual"])
+        e = shared if v["shared"] else None
+        t = Talk(v["needs"], at_least=v["bar"], usual=v["usual"], experience=e)
         for turn in v["turns"]:
             assert step_dict(t.hear(Reading(**turn["reading"]))) == turn["step"]
             assert t.done == turn["done"]
             assert t.rank()[0][1] == pytest.approx(turn["rank"][1])
-            t = Talk.from_dict(json.loads(json.dumps(t.to_dict())))
+            t = Talk.from_dict(json.loads(json.dumps(t.to_dict())), experience=e)
         Card.from_json(t.card("p1").to_json())
     for p in VECTORS["prompt"]:
         assert turn_prompt(p["message"], p["needs"], p["last"], p["before"]) == p["result"]
+
+
+def test_what_is_asked_for_clearly_goes_first():
+    """It happened to a real person: "I would like to speak to your boss" was buried by older hints."""
+    needs = ["change", "refund", "complaint", "human"]
+    like = lambda **k: {n: k.get(n, .03) for n in needs}
+    t = Talk(needs)
+    for _ in range(3):
+        assert set(t.hear(Reading([like(change=1, refund=.9)])).ask) == {"change", "refund"}
+    step = t.hear(Reading([like(complaint=1, human=.95)], clear=["human"]))
+    assert step.act == ["human"] and not step.ask
+    assert Talk(needs).hear(Reading([like(refund=1)], clear=["human"])).act == []  # the reader contradicts itself
+    assert Talk(needs, at_least=.99).hear(Reading([like(human=1)], clear=["human"])).ask == ["human"]
+
+
+def test_it_does_not_ask_about_what_is_already_attended():
+    t = Talk(NEEDS)
+    t.hear(Reading([rate("refund")], clear=["refund"]))
+    for r in (rate("refund", no=.3), rate("refund", "invoice", no=.3), rate(no=.9)):
+        assert "refund" not in t.hear(Reading([r])).ask
+
+
+def test_experience():
+    e = Experience("a")
+    assert e.sure(.7) == pytest.approx(.7)
+    for _ in range(60):
+        e.note(.7, True)
+    assert e.sure(.7) > .925 > .8 > e.sure(.2) and len(e) == 60
+    t = Talk(NEEDS, experience=e)
+    assert t.hear(Reading([rate("refund", no=.1)])).act == ["refund"]
+    n = len(e)
+    t.hear(Reading(no=["refund"]))
+    assert len(e) == n + 1 and sum(r for r, _ in e.seen.values()) == 60  # the complaint counts as a mistake
+    bad = Experience("b")
+    for _ in range(60):
+        bad.note(.9, False)
+        bad.note_clear(False)
+    assert bad.sure(.9) < .5 and bad.sure_clear() < .6
+    new = Experience("c").merge(e)
+    once = new.to_dict()
+    assert new.merge(e).merge(Experience("d").merge(e)).to_dict() == once and new.sure(.7) > .9 and len(new) == 0
+    assert Experience.from_dict(json.loads(json.dumps(once))).w == pytest.approx(new.w)
+    for x in ({}, None, {**once, "seen": [[1, 0, 5, 2]]}, {**once, "clear": [3, 1]}, {**once, "seen": [[1, 0, True, 2]]}):
+        with pytest.raises(CardError):
+            Experience.from_dict(x)
 
 
 def test_both_neither_and_mistakes():

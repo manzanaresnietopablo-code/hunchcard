@@ -20,9 +20,10 @@ Answer only with JSON:
 "parts": what the last message says about the need. Exactly one part, unless it clearly asks for several different things: then one part for each, at most 3. Each part has every need as a key and, as its value, how expected this message would be if that were what they need, from 0.01 to 1. Rate each one on its own; they do not add up to 1. Use 0.01 when it does not fit at all. If the message says nothing about the need (a greeting, thanks, "I have a problem", "and another thing", "both"), give all of them 0.5. Mind what they say they do NOT want, and irony.
 "yes": only if they are answering the assistant: the needs, among the ones it mentioned, that they confirm. "Both" confirms them all; "the first one" confirms the first. Otherwise [].
 "no": the same with the ones they reject ("neither", "that's not it", "no, better..."). Otherwise [].
+"clear": the needs that the last message asks for in plain words, so that nobody would doubt it ("I want my money back", "let me speak to your boss"). Rate them high in "parts" too. Not hints, not something that could mean two things, and not what they do NOT want. Otherwise [].
 "kind": "thanks", "bye" or "".
 
-{"parts": [{${example}}], "yes": [], "no": [], "kind": ""}` + extra;
+{"parts": [{${example}}], "yes": [], "no": [], "clear": [], "kind": ""}` + extra;
 }
 
 /** Nothing that the model writes is trusted: numbers are limited and names must exist. reply: text or the JSON value. */
@@ -31,7 +32,7 @@ export function turnReading(reply, needs) {
   const num = v => { if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('the model did not return a usable reading'); return Math.min(1, Math.max(.01, v)); };
   if (!Array.isArray(d?.parts) || !d.parts.length) throw new Error('the model did not return a usable reading');
   const known = x => (Array.isArray(x) ? x : []).filter(k => names.includes(k));
-  return { parts: d.parts.slice(0, 3).map(p => Object.fromEntries(names.map(k => [k, num(p?.[k])]))), yes: known(d.yes), no: known(d.no), kind: ['thanks', 'bye'].includes(d.kind) ? d.kind : '' };
+  return { parts: d.parts.slice(0, 3).map(p => Object.fromEntries(names.map(k => [k, num(p?.[k])]))), yes: known(d.yes), no: known(d.no), kind: ['thanks', 'bye'].includes(d.kind) ? d.kind : '', clear: known(d.clear) };
 }
 
 export class Listener {

@@ -16,9 +16,10 @@ from .trust import Trust
 BARS, WEIGHTS = (.5, .6, .7, .8, .875, .925, .95, .98), (.4, .7, 1)
 
 
-def rehearse(ai: Any, messages: list[dict[str, float]], goals: Iterable[str], rng: random.Random, misheard: float = .05) -> tuple[bool, int, int, int, bool]:
+def rehearse(ai: Any, messages: list[dict[str, float]], goals: Iterable[str], rng: random.Random, misheard: float = .05, quiet: float = 0) -> tuple[bool, int, int, int, bool]:
     """One past conversation again, now with questions. The customer says the messages in order, answers the truth when asked, and
-    complains if the wrong thing is attended. A share of the answers, `misheard`, is understood the wrong way round.
+    complains if the wrong thing is attended. A share of the answers, `misheard`, is understood the wrong way round, and a share of
+    the mistakes, `quiet`, gets no complaint.
 
     Returns: everything solved, wrong decisions, questions, messages said, a person was called.
     """
@@ -32,6 +33,8 @@ def rehearse(ai: Any, messages: list[dict[str, float]], goals: Iterable[str], rn
         if step.say == "person":
             called = True
             break
+        if bad and quiet and rng.random() < quiet:
+            bad = []
         turn = Reading(no=bad)
         if step.ask:
             asks += 1

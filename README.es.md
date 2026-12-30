@@ -4,7 +4,7 @@
 
 **[Prueba la demostración](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: escribe como un cliente y mira lo que creen, hacen y preguntan dos IAs.
 
-[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.7, experimental
+[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.8, experimental
 
 *Hunch* significa «corazonada» en inglés: una suposición a partir de pequeñas señales.
 
@@ -49,9 +49,17 @@ listener.guide(step)     # the same in words, for the model that writes the answ
 - **Otra forma de llamar a tu modelo:** en lugar de `connect`, dale cualquier función que reciba un texto y devuelva otro.
 - **Con MCP:** añade a tu asistente el comando `uvx --with "mcp>=2.4" hunchcard mcp`. Su herramienta `hear` hace lo mismo, y es el propio asistente quien valora los mensajes. Esta parte necesita Python 3.11; el resto funciona desde el 3.10.
 - **En JavaScript:** [js/reader.js](js/reader.js) y [js/talk.js](js/talk.js). Los dos lenguajes se comprueban con las mismas conversaciones.
-- **Ajústalo.** Tal como viene pregunta más de lo necesario. `tune` encuentra mejores valores con conversaciones pasadas, y en nuestras pruebas bastaron 30.
+- **Deja que aprenda.** Al principio pregunta más de lo necesario. Dale a todas tus conversaciones la misma `Experience` y aprenderá de las respuestas cuánto valen sus corazonadas. Nadie tiene que etiquetar nada, y solo guarda números:
 
-**¿Mejora a tu modelo?** Averígualo con 55 clientes difíciles, inventados para esto. El mismo modelo hace el examen dos veces, decidiendo él solo y con Hunchcard:
+```python
+from hunchcard import Experience
+
+experience = Experience()
+listener = Listener(needs, llm, experience=experience)   # la misma en todas las conversaciones
+experience.merge(de_otra_ia)                             # y varias IAs pueden juntar la suya
+```
+
+**¿Mejora a tu modelo?** Averígualo con 61 clientes difíciles, inventados para esto. El mismo modelo hace el examen dos veces, decidiendo él solo y con Hunchcard:
 
 ```bash
 export AI_KEY=...
@@ -102,13 +110,18 @@ Necesita un archivo CSV con tres columnas (`conversation`, `text`, `need`) y te 
 |---|---|---|---|---|
 | Cada mensaje por separado | 0,33 | −0,23 | 0,47 | −0,11 |
 | Sumar todos los mensajes | 0,15 | 0,25 | 0,35 | 0,64 |
-| **Hunchcard** | **0,71** | **0,47** | **0,77** | **0,86** |
-| Hunchcard, tal como viene | 0,51 | 0,14 | 0,25 | 0,54 |
+| Hunchcard, tal como viene | 0,53 | 0,17 | 0,24 | 0,59 |
+| **Hunchcard, aprendiendo de las respuestas** (tras 300) | **0,70** | **0,40** | **0,64** | **0,84** |
+| **Hunchcard, ajustado** con conversaciones pasadas | **0,72** | **0,42** | **0,77** | **0,87** |
 
-- **Ajustado, fue el mejor en los cuatro conjuntos,** y las diferencias son claras (márgenes del 95 %). Con una sola necesidad resolvió entre el 99 % y el 100 %, con 2 a 6 decisiones equivocadas y 22 a 36 preguntas por cada 100.
-- **Sin ajustar pregunta demasiado:** de una a dos veces por cliente. Fuera de ABCD, eso lo dejó por detrás de algún rival ajustado. Con 30 conversaciones pasadas subió de media de 0,25 a 0,74 puntos en MultiWOZ y de 0,51 a 0,65 en ABCD.
-- **Aún se le escapan necesidades cuando hay varias.** Resolvió todo en el 76 % de SGD y el 89 % de MultiWOZ. Mirar cada mensaje por separado resolvió más, el 85 % y el 95 %, pero con dos o tres veces más decisiones equivocadas y al menos cuatro veces más preguntas.
+- **Fue el mejor en los cuatro conjuntos,** ajustado o después de aprender, y las diferencias con los rivales ajustados son claras (márgenes del 95 %). Los rivales no aprendían de las respuestas.
+- **Aprende solo.** La respuesta a «¿es una devolución?» le dice si acertaba, y una queja también. Empezó entre 0,17 y 0,57 puntos y llegó a entre 0,40 y 0,84 después de 300 conversaciones. Si la mitad de sus errores no recibían ninguna queja, el resultado era el mismo.
+- **Unas IAs pueden aprender de otras.** Una nueva que empezó con lo aprendido por otras tres, en otros negocios, lo hizo mejor en sus primeras 30 conversaciones en los cuatro conjuntos: 0,72 puntos frente a 0,55 en ABCD, 0,41 frente a 0,26 en SGD, 0,60 frente a 0,47 en MultiWOZ y 0,84 frente a 0,65 en Taskmaster-2. Salió igual de bien cuando una de las tres mentía. Todas usaban el mismo tipo de lector; con modelos distintos aún no lo sabemos.
+- **Sin aprender ni ajustar pregunta demasiado:** de una a dos veces por cliente. Fuera de ABCD, eso lo dejó por detrás de algún rival ajustado.
+- **Aún se le escapan necesidades cuando hay varias.** Después de aprender, resolvió todo en el 79 % de SGD y el 86 % de MultiWOZ. Mirar cada mensaje por separado resolvió más, el 85 % y el 95 %, pero con unas tres veces más decisiones equivocadas.
 - **Por el camino encontramos un error nuestro.** Después de atender una necesidad tardaba demasiado en ver la siguiente. Lo arreglamos mirando solo la parte de desarrollo de los datos, y medimos una vez con el resto. A los rivales no les dedicamos tanta atención.
+- **Lo que se pide con palabras claras va primero.** Una persona que probaba la demostración dijo «me gustaría hablar con el jefe» y le volvió a preguntar por las zapatillas, por culpa de los mensajes anteriores. Ahora tiene su propio lugar en la lectura. Estos datos no marcan esas peticiones, así que solo está probado en el examen y en la simulación.
+- **Un millón de situaciones inventadas** buscan errores en las reglas: gente que no contesta a la pregunta, cambia de idea o calla cuando la IA se equivoca, y lectores de muy buenos a muy malos (`experiments/a_million.mjs`). La versión 0.7 ignoró una petición clara 312.301 veces y preguntó por algo ya atendido 294.619. Esta, ninguna tal como viene; aprendiendo, se le pasaron 211 peticiones claras. A cambio tomó algunas decisiones equivocadas más, 5,4 frente a 4,8 por cada 100. Sirve para comparar versiones, y no dice nada de personas reales.
 - Una IA que actúa por su primera impresión, sin preguntar, tomó de 0,6 a 5,6 decisiones equivocadas por cliente.
 
 **Un relevo.** Una IA lee la primera mitad de los mensajes de un cliente y otra lee la segunda. 3.000 conversaciones de [ABCD](https://github.com/asappresearch/abcd), siempre probadas con las que el lector no había visto (`experiments/handoff.py`).

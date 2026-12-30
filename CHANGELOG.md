@@ -1,6 +1,16 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.7.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.8.0, which reads and writes cards 0.2.
+
+## 0.8.0
+
+- **What people ask for in plain words goes first.** "I would like to speak to your boss" was buried by older hints, and it asked again about the shoes. It happened to a real person in the demo. A reading now has `clear`, and those needs are attended at once.
+- **It learns from the answers.** `Experience` keeps count of how often a hunch was right, from "yes", "no" and complaints. Without any labels, it asks two to four times less after 300 conversations, in four sets of conversations.
+- **Several AIs can put their experience together** with `Experience.merge`. Only numbers travel, and each AI is counted once.
+- It no longer asks about something that is already attended. In conversations with several needs, about a third of its questions were like that.
+- `experiments/a_million.mjs`: a million invented situations to look for mistakes. They found three rare ones, now fixed: attending again what someone had just rejected, asking about something attended in the same step, and repeating a question without end.
+- The exam has six new customers, 61 in all. Tuned with past conversations, the result in SGD went down from 0.47 to 0.42 points, and the rest did not change.
+- In JavaScript, `js/experience.js`. In MCP, `hear` has `asked_for`. The format of the card does not change.
 
 ## 0.7.0
 
