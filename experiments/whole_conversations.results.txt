@@ -57,5 +57,5 @@ The first 30 conversations of a new AI, points per customer. 40 draws. The other
                   from nothing   with the others  one of them lies
 ABCD                0.51 ±0.05        0.70 ±0.05        0.70 ±0.04
 SGD                 0.27 ±0.05        0.42 ±0.05        0.43 ±0.04
-MultiWOZ            0.37 ±0.05        0.60 ±0.03        0.61 ±0.04
+MultiWOZ            0.37 ±0.05        0.60 ±0.03        0.62 ±0.03
 Taskmaster-2        0.59 ±0.04        0.82 ±0.03        0.82 ±0.03

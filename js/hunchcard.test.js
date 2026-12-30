@@ -45,13 +45,13 @@ test('a whole conversation, the same as in Python', async () => {
       assert.equal(t.rank()[0][0], rank[0]); assert.ok(Math.abs(t.rank()[0][1] - rank[1]) < 1e-9);
     }
   }
-  const { w, new: wNew, ...kept } = v.experience;
+  const { w, ...kept } = v.experience;
   const { others, ...own } = kept, mine = JSON.parse(JSON.stringify(all));
-  assert.deepEqual([mine.seen, mine.clear], [own.seen, own.clear]);
+  assert.deepEqual(mine.seen, own.seen);
   const again = new Experience(kept);
   assert.deepEqual(JSON.parse(JSON.stringify(again.merge(new Experience(kept)))), kept);
   all.by = kept.by; for (const [by, x] of Object.entries(others)) all.merge(new Experience({ by, ...x }));
-  for (const e of [all, again]) { w.forEach((x, i) => assert.ok(Math.abs(e.w[i] - x) < 1e-6)); wNew.forEach((x, i) => assert.ok(Math.abs(e.wNew[i] - x) < 1e-6)); };
-  assert.throws(() => new Experience({ by: 'x', seen: [[1, 0, 5, 2]], clear: [0, 0] }));
+  for (const e of [all, again]) w.forEach((g, i) => g.forEach((x, j) => assert.ok(Math.abs(e.w[i][j] - x) < 1e-6)));
+  assert.throws(() => new Experience({ by: 'x', seen: [[1, 0, 5, 2]] }));
   for (const p of v.prompt) assert.equal(turnPrompt(p.message, p.needs, p.last, p.before), p.result);
 });

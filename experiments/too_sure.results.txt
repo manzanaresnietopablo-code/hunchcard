@@ -1,0 +1,28 @@
+               says it from                    solved  wrong per 100  questions  points
+ABCD                    30%   obeys             98.7%          102.7       0.00   -2.10
+ABCD                    30%   Hunchcard         99.2%          102.3       0.68   -2.28
+ABCD                    30%   with Experience   98.3%            4.1       1.34    0.46
+ABCD                    50%   obeys             96.3%           29.4       0.00    0.08
+ABCD                    50%   Hunchcard         99.2%           29.9       0.52   -0.06
+ABCD                    50%   with Experience   98.0%            3.4       1.38    0.46
+ABCD                    70%   obeys             87.6%            8.7       0.00    0.61
+ABCD                    70%   Hunchcard         99.4%           10.2       0.54    0.52
+ABCD                    70%   with Experience   98.8%            3.8       1.30    0.48
+MultiWOZ                30%   obeys             96.5%           44.4       0.00   -0.37
+MultiWOZ                30%   Hunchcard         96.5%           39.3       0.33   -0.31
+MultiWOZ                30%   with Experience   94.6%            3.2       0.93    0.57
+MultiWOZ                50%   obeys             94.8%           19.5       0.00    0.36
+MultiWOZ                50%   Hunchcard         95.3%           19.0       0.25    0.31
+MultiWOZ                50%   with Experience   94.5%            3.3       0.92    0.57
+MultiWOZ                70%   obeys             86.3%            5.0       0.00    0.71
+MultiWOZ                70%   Hunchcard         91.8%            6.1       0.29    0.65
+MultiWOZ                70%   with Experience   92.0%            5.6       0.33    0.65
+Taskmaster-2            30%   obeys             99.8%          110.9       0.00   -2.33
+Taskmaster-2            30%   Hunchcard         99.9%          108.4       0.88   -2.52
+Taskmaster-2            30%   with Experience   99.0%            3.6       1.07    0.56
+Taskmaster-2            50%   obeys             99.2%           34.5       0.00   -0.04
+Taskmaster-2            50%   Hunchcard         99.9%           35.3       0.57   -0.23
+Taskmaster-2            50%   with Experience   98.9%            3.6       1.11    0.55
+Taskmaster-2            70%   obeys             96.7%            8.2       0.00    0.72
+Taskmaster-2            70%   Hunchcard         99.9%            9.9       0.40    0.58
+Taskmaster-2            70%   with Experience   99.1%            3.1       0.93    0.62

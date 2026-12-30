@@ -45,6 +45,16 @@ def test_what_is_asked_for_clearly_goes_first():
     assert Talk(needs, at_least=.99).hear(Reading([like(human=1)], clear=["human"])).ask == ["human"]
 
 
+def test_a_reader_that_is_too_sure_is_not_believed_for_long():
+    e, wrong = Experience("a"), []
+    for _ in range(60):
+        t = Talk(NEEDS, experience=e)
+        step = t.hear(Reading([rate("refund", no=.3)], clear=["refund"]))
+        wrong.append(bool(step.act))
+        t.hear(Reading(no=["refund"]) if step.act or step.ask else Reading(kind="bye"))
+    assert wrong[0] and not any(wrong[20:])
+
+
 def test_it_does_not_ask_about_what_is_already_attended():
     t = Talk(NEEDS)
     t.hear(Reading([rate("refund")], clear=["refund"]))
@@ -66,13 +76,13 @@ def test_experience():
     bad = Experience("b")
     for _ in range(60):
         bad.note(.9, False)
-        bad.note_clear(False)
-    assert bad.sure(.9) < .5 and bad.sure_clear() < .6
+        bad.note(.9, False, 3)
+    assert bad.sure(.9) < .5 and bad.sure(.9, 3) < .5
     new = Experience("c").merge(e)
     once = new.to_dict()
     assert new.merge(e).merge(Experience("d").merge(e)).to_dict() == once and new.sure(.7) > .9 and len(new) == 0
-    assert Experience.from_dict(json.loads(json.dumps(once))).w == pytest.approx(new.w)
-    for x in ({}, None, {**once, "seen": [[1, 0, 5, 2]]}, {**once, "clear": [3, 1]}, {**once, "seen": [[1, 0, True, 2]]}):
+    assert Experience.from_dict(json.loads(json.dumps(once))).w == new.w
+    for x in ({}, None, {**once, "seen": [[1, 0, 5, 2]]}, {**once, "seen": [[1, 9, 1, 2]]}, {**once, "seen": [[1, 0, True, 2]]}):
         with pytest.raises(CardError):
             Experience.from_dict(x)
 

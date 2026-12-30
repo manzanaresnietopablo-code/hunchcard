@@ -1,6 +1,14 @@
 # Changelog
 
-The format of the card and the library have separate versions. This is library 0.9.0, which reads and writes cards 0.2.
+The format of the card and the library have separate versions. This is library 0.10.0, which reads and writes cards 0.2.
+
+## 0.10.0
+
+- **It no longer gets in the way of a strong model.** We compared Claude alone and with Hunchcard for the first time, and Hunchcard 0.9 made it worse: it asked four times more. The model is now asked which needs leave no reasonable doubt, and not only which ones were asked for in plain words. In 50 new conversations it decides as well as alone, and no better. The README now says when not to use it.
+- **It learns how far to believe "no doubt".** Each reader's own confidence counts, and not only how often it is right on the whole. With a cheap reader that is too sure of itself, wrong decisions went from 44 to 111 per 100 down to 3 or 4.
+- Fixed: `Experience` could go on trusting a reader that was always wrong, when it was more wrong the surer it was.
+- `experiments/claude_alone.py`, with the readings, and `experiments/too_sure.py`.
+- `Experience` has a simpler format: it cannot load what 0.8 or 0.9 learned about requests in plain words, and starts that part again. In MCP, `asked_for` is now `no_doubt`.
 
 ## 0.9.0
 

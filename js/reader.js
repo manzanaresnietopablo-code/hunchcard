@@ -20,7 +20,7 @@ Answer only with JSON:
 "parts": what the last message says about the need. Exactly one part, unless it clearly asks for several different things: then one part for each, at most 3. Each part has every need as a key and, as its value, how expected this message would be if that were what they need, from 0.01 to 1. Rate each one on its own; they do not add up to 1. Use 0.01 when it does not fit at all. If the message says nothing about the need (a greeting, thanks, "I have a problem", "and another thing", "both"), give all of them 0.5. Mind what they say they do NOT want, and irony.
 "yes": only if they are answering the assistant: the needs, among the ones it mentioned, that they confirm. "Both" confirms them all; "the first one" confirms the first. Otherwise [].
 "no": the same with the ones they reject ("neither", "that's not it", "no, better..."). Otherwise [].
-"clear": the needs that the last message asks for in plain words, so that nobody would doubt it ("I want my money back", "let me speak to your boss"). Rate them high in "parts" too. Not hints, not something that could mean two things, and not what they do NOT want. Otherwise [].
+"clear": the needs that the last message leaves no reasonable doubt about: a careful employee would start on them right away, without asking ("I want my money back", "the parcel never came", "let me speak to your boss"). Rate them high in "parts" too. If it could mean two things, or it is only a hint, leave them out. Never what they do NOT want. Often [].
 "upset": true only if they are clearly angry or fed up with how they are being helped. Being unhappy with a product is not enough.
 "kind": "thanks", "bye" or "".
 

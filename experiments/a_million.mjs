@@ -43,7 +43,7 @@ function run(w, ai, broken) {
     if (!(act.length || ask.length || out.undo.length || out.again || out.say)) broken('silent');
     if (ask.length > 2 || new Set(ask).size < ask.length) broken('strange question');
     if (ask.some(k => ai.done.includes(k))) { repeated++; broken('asks about something already attended'); }
-    if (plain && !ai.done.includes(plain) && !ask.includes(plain)) { deaf++; broken('ignores what was asked for in plain words'); }
+    if (plain && !ai.done.includes(plain) && !ask.includes(plain) && out.say !== 'person') { deaf++; broken('ignores what was asked for in plain words'); }
     same = ask.length && !act.length && [...ask].sort().join() === before ? same + 1 : 0; before = act.length ? '' : [...ask].sort().join();
     if (same > 2) broken('repeats the same question');
     if (act.some(k => attended.includes(k))) broken('attends the same thing twice');

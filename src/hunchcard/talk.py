@@ -26,7 +26,8 @@ class Reading:
 
     parts: for each different thing in the message, how expected the message is under each need (0.01 to 1).
     yes, no: the needs that the person confirms or rejects when they answer the last question.
-    clear: the needs that the message asks for in plain words ("let me speak to your boss"). They go before any guess.
+    clear: the needs that the message leaves no doubt about, so that a careful person would start on them without asking
+        ("let me speak to your boss"). They go before any guess.
     """
     parts: list[dict[str, float]] = field(default_factory=list)
     yes: list[str] = field(default_factory=list)
@@ -79,7 +80,7 @@ class Talk:
         self.usual = {k: v / sum(w.values()) for k, v in w.items()}
         self.experience, self.to_person, self.upset = experience, [k for k in self.needs if k in {*to_person, *urgent}], 0
         self.urgent = [k for k in self.needs if k in set(urgent)]
-        self.bet: list[tuple[str, float | None, int]] = []  # hunches to be settled by the next message: need, confidence (None if asked for clearly) and kind, as in Experience
+        self.bet: list[tuple[str, float, int]] = []  # hunches to be settled by the next message: need, confidence and kind, as in Experience
         self.claim, self.waiting, self.closed = self._fresh(), [], []
         self.done: list[str] = []
         self.last: dict[str, list[str]] = {}
@@ -101,12 +102,16 @@ class Talk:
     def _sure(self, p: float, kind: int | None = None) -> float:
         return p if self.experience is None else self.experience.sure(p, int(bool(self.done)) if kind is None else kind)
 
+    def _alone(self, like: dict[str, float], k: str) -> float:
+        """How likely a need is by a single message, without the rest of the conversation."""
+        return like[k] * self.usual[k] / sum(like[x] * self.usual[x] for x in self.needs)
+
     def _learn(self, yes: list[str], no: list[str], asked: list[str]) -> None:
         """What was asked is settled by the answer. What was done, by a complaint or by its absence."""
         for k, p, later in self.bet:
             if self.experience is not None and (k not in asked or yes or no):
                 right = k in yes or (k not in asked and k not in no)
-                self.experience.note_clear(right) if p is None else self.experience.note(p, right, later)
+                self.experience.note(p, right, later)
         self.bet = []
 
     def hear(self, r: Reading) -> Step:
@@ -152,28 +157,32 @@ class Talk:
             self.closed.append(self.claim)
             self.claim = self._fresh(k)
 
-        # then, what they ask for in plain words: older hints must not bury it
+        # then, what leaves no doubt to the reader: older hints must not bury it. Experience learns if that can be believed
         clear, unsure = {}, []
         alarm = [k for k in self.urgent if k not in self.denied and any(p[k] >= .5 and not _flat(p) for p in r.parts)]
         for k in dict.fromkeys([*alarm, *r.clear]):
             part = next((p for p in r.parts if p.get(k, 0) >= .5), None)
             if part is None or k in yes or k in no:
                 continue  # the reader contradicts itself, or this is already settled
+            p = self._alone(part, k)
+            sure = 1.0 if k in alarm else .95 if self.experience is None else self.experience.sure(p, 3)
+            if sure < .5 and k not in self.done:
+                continue  # with this reader it means little: one more hint
             clear[k] = part
             c, known = self._fresh(), dict(self.rank())[k]
             self._add(c, id, part)
             if k in self.done:
                 settle(k)
-            elif k in alarm or (.95 if self.experience is None else self.experience.sure_clear()) >= self.bar - 1e-9:
+            elif k in alarm or sure >= self.bar - 1e-9 and k not in self.denied:
                 c.correct(k, by=self.by)
                 settle(k)
                 self.closed.append(c)
-                self.bet += [] if k in alarm else [(k, None, before)]
+                self.bet += [] if k in alarm else [(k, p, 3)]
                 if not self.claim.evidence or known >= .12:  # it settles the doubt there was
                     self.claim = self._fresh(k)
             else:
                 unsure.append(k)
-                self.bet.append((k, None, before))
+                self.bet.append((k, p, 3))
                 self.waiting += [self.claim] if self.claim.evidence else []
                 self.claim = c
 
@@ -233,7 +242,7 @@ class Talk:
         # these hints are worth anything: without it, people with a single need got a question for nothing
         if before and news:
             x = _top(news[0])
-            self.hints[x] = max(self.hints.get(x, 0), news[0][x] * self.usual[x] / sum(news[0][k] * self.usual[k] for k in self.needs))
+            self.hints[x] = max(self.hints.get(x, 0), self._alone(news[0], x))
         if self.experience is not None and r.kind and not (out.act or out.ask or out.undo or no):
             missed = sorted(((self._sure(p, 2), k, p) for k, p in self.hints.items() if k not in self.done and k not in self.denied), reverse=True)[:1]
             if missed and missed[0][0] >= HINT:
@@ -301,7 +310,7 @@ class Talk:
             t.waiting, t.closed = ([_load(c) for c in d[k]] for k in ("waiting", "closed"))
             t.done = [k for k in d["done"] if k in t.needs]
             t.last = {k: [x for x in d["last"].get(k, []) if x in t.needs] for k in ("asked", "told") if k in d["last"]}
-            t.bet = [(k, None if p is None else min(1.0, max(0.0, float(p))), min(2, max(0, int(later)))) for k, p, later in d.get("bet", []) if k in t.needs]
+            t.bet = [(k, min(1.0, max(0.0, float(p))), min(3, max(0, int(later)))) for k, p, later in d.get("bet", []) if k in t.needs]
             t.denied = [k for k in d.get("denied", []) if k in t.needs]
             t.hints = {k: min(1.0, max(0.0, float(p))) for k, p in d.get("hints", {}).items() if k in t.needs}
             t.tries, t.blanks, t.n = (int(d[k]) for k in ("tries", "blanks", "n"))

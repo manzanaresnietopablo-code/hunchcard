@@ -20,12 +20,14 @@ export class Talk {
     return { topic: 'need', prior, evidence: [], stated: null, stated_at: null, stated_by: null, expires: new Date(Date.now() + DAY).toISOString() };
   }
   rank(claim = this.claim) { return rank(belief(claim, this.trust)); }
+  /** How likely a need is by a single message, without the rest of the conversation. */
+  alone(like, k) { return like[k] * this.usual[k] / this.needs.reduce((a, x) => a + like[x] * this.usual[x], 0); }
   add(claim, id, likelihood, note = '-') { observe(claim, { id, by: this.by, note, likelihood, lang: 'und' }); }
 
   /**
    * reading: { parts, yes, no, kind }. parts: for each different thing in the message, how expected it is under each need (0.01 to 1).
    * yes, no: the needs that the person confirms or rejects when they answer the last question. kind: '', 'thanks' or 'bye'.
-   * clear: the needs that the message asks for in plain words. They go before any guess.
+   * clear: the needs that the message leaves no doubt about, so that a careful person would start on them without asking.
    * Returns { act, ask, undo, again, say }: needs to attend now, one or two to offer, mistakes to take back, more about one
    * already attended, and 'more', 'reword', 'person', 'thanks', 'bye', 'ok' or ''.
    */
@@ -39,7 +41,7 @@ export class Talk {
     // what was asked is settled by the answer. What was done, by a complaint or by its absence
     if (this.experience) for (const [k, p, later] of this.bet) if (!asked.includes(k) || yes.length || no.length) {
       const right = yes.includes(k) || (!asked.includes(k) && !no.includes(k));
-      p === null ? this.experience.noteClear(right) : this.experience.note(p, right, later);
+      this.experience.note(p, right, later);
     }
     this.bet = [];
     const before = this.done.length > 0;
@@ -60,22 +62,24 @@ export class Talk {
       settle(k); this.closed.push(this.claim); this.claim = this.fresh(k);
     }
 
-    // then, what they ask for in plain words: older hints must not bury it
+    // then, what leaves no doubt to the reader: older hints must not bury it. Experience learns if that can be believed
     const plain = new Set(), unsure = [];
     const alarm = this.urgent.filter(k => !this.denied.includes(k) && parts.some(p => p[k] >= .5 && !flat(p)));
     for (const k of new Set([...alarm, ...clear])) {
       const part = parts.find(p => p[k] >= .5);
       if (!part || yes.includes(k) || no.includes(k)) continue; // the reader contradicts itself, or this is already settled
+      const alone = this.alone(part, k), sure = alarm.includes(k) ? 1 : this.experience?.sure(alone, 3) ?? .95;
+      if (sure < .5 && !this.done.includes(k)) continue; // with this reader it means little: one more hint
       plain.add(part);
       const c = this.fresh(), known = Object.fromEntries(this.rank())[k] ?? 0;
       this.add(c, id, part);
       if (this.done.includes(k)) settle(k);
-      else if (alarm.includes(k) || (this.experience?.sureClear() ?? .95) >= this.bar - 1e-9) {
+      else if (alarm.includes(k) || (sure >= this.bar - 1e-9 && !this.denied.includes(k))) {
         Object.assign(c, { stated: k, stated_at: new Date().toISOString(), stated_by: this.by });
-        settle(k); this.closed.push(c); if (!alarm.includes(k)) this.bet.push([k, null, before]);
+        settle(k); this.closed.push(c); if (!alarm.includes(k)) this.bet.push([k, alone, 3]);
         if (!this.claim.evidence.length || known >= .12) this.claim = this.fresh(k); // it settles the doubt there was
       } else {
-        unsure.push(k); this.bet.push([k, null, before]);
+        unsure.push(k); this.bet.push([k, alone, 3]);
         if (this.claim.evidence.length) this.waiting.push(this.claim);
         this.claim = c;
       }
@@ -117,7 +121,7 @@ export class Talk {
     // taken for more of the same, but the message on its own says something else. It often comes up again by itself, so it is
     // only asked about when they are leaving: "before you go, did you also need...?" And only with experience, which learns if these hints are worth anything
     if (before && news.length) {
-      const x = top(news[0]), p = news[0][x] * this.usual[x] / this.needs.reduce((a, k) => a + news[0][k] * this.usual[k], 0);
+      const x = top(news[0]), p = this.alone(news[0], x);
       this.hints[x] = Math.max(this.hints[x] ?? 0, p);
     }
     if (this.experience && kind && !(out.act.length || out.ask.length || out.undo.length || no.length)) {

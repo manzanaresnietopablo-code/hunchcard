@@ -4,7 +4,7 @@
 
 **[Prueba la demostración](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: escribe como un cliente y mira lo que creen, hacen y preguntan dos IAs.
 
-[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.9, experimental
+[English](README.md) · [Otros idiomas](docs/languages) · [Especificación](SPEC.es.md) · Estado: 0.10, experimental
 
 *Hunch* significa «corazonada» en inglés: una suposición a partir de pequeñas señales.
 
@@ -21,9 +21,13 @@ No lee la mente ni hace que una IA sienta.
 
 ## Cuándo merece la pena
 
-**Úsalo** cuando una IA tiene que averiguar qué necesita alguien y no da igual que pregunte o actúe, y cuando varias IAs ven partes distintas de lo que cuenta una persona y no pueden, o no deben, compartirlo todo: empresas distintas, datos privados o pases de una herramienta a otra.
+**Úsalo** cuando
 
-**No necesitas las fichas** cuando una sola IA puede leer toda la conversación. Eso funciona mejor.
+- quien lee es **un modelo pequeño o barato, o un clasificador**. Ahí es donde más ayudó: aprende hasta dónde creerlo y cuándo preguntar;
+- **varias IAs** ven partes distintas de lo que cuenta una persona y no pueden, o no deben, compartirlo todo: empresas distintas, datos privados o pases de una herramienta a otra;
+- **una persona toma el relevo de la IA** y necesita saber qué se sabe y con cuánta seguridad.
+
+**No esperes que decida mejor** cuando un modelo potente lee toda la conversación. Claude Opus 5.6 decidió igual de bien él solo ([más abajo](#sirve-de-algo)). En ese caso solo te da la nota, la cuenta de cuántas veces acierta y un freno por si un día deja de acertar.
 
 ## Pónselo a tu IA
 
@@ -69,7 +73,7 @@ export AI_KEY=...
 hunchcard exam --url https://example.com/v1 --model nombre-de-tu-modelo
 ```
 
-Todavía no hemos publicado resultados de ningún modelo, así que no des por hecho que ayude al tuyo. [Cuéntanos lo que te salga](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md), bueno o malo.
+Todavía no lo hemos pasado con ningún modelo: la prueba con Claude de más abajo usó otras conversaciones. [Cuéntanos lo que te salga](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md), bueno o malo.
 
 ## Pasar lo aprendido
 
@@ -107,6 +111,27 @@ Necesita un archivo CSV con tres columnas (`conversation`, `text`, `need`) y te 
 
 ## ¿Sirve de algo?
 
+**Claude solo, o con Hunchcard.** Claude Opus 5.6 leyó 50 conversaciones reales sin ver las soluciones, dos veces: decidiendo él solo, y valorando los mensajes para que decidiera Hunchcard (`experiments/claude_alone.py`).
+
+| | Todo resuelto | Mal por cada 100 | Preguntas | Puntos |
+|---|---|---|---|---|
+| **Claude solo** | 97,4 % | 0,6 | 0,12 | **0,92** |
+| Con Hunchcard 0.9 | 97,5 % | 1,9 | 0,42 | 0,79 |
+| **Con Hunchcard 0.10** | 97,9 % | 0,8 | 0,17 | **0,90** |
+
+- **Hunchcard no mejoró a Claude.** Hasta la 0.9 lo empeoraba, porque preguntaba cosas que ya estaban claras. Lo vimos en 40 conversaciones, cambiamos lo que se le pide al modelo y lo comprobamos con estas 50 nuevas. Ahora la diferencia es de −0,01 ±0,02.
+- Es una prueba pequeña, con el mismo modelo en los dos papeles, y ese modelo ayudó a escribir Hunchcard. Solo son simuladas las respuestas de los clientes.
+
+**Un lector barato que se cree demasiado seguro.** Un clasificador que dice «no hay duda» antes de tiempo, con hasta 1.000 conversaciones en cinco órdenes al azar (`experiments/too_sure.py`).
+
+| Decisiones equivocadas por cada 100 / puntos | ABCD | MultiWOZ | Taskmaster-2 |
+|---|---|---|---|
+| Hacer lo que dice | 102,7 / −2,10 | 44,4 / −0,37 | 110,9 / −2,33 |
+| **Hunchcard, aprendiendo de las respuestas** | **4,1 / 0,46** | **3,2 / 0,57** | **3,6 / 0,56** |
+
+- **Para esto sirve.** Aprende de las quejas a no creer al lector, y en su lugar pregunta: más o menos una vez por cliente.
+- Si el lector solo se pasa un poco de seguro, hay poco o nada que ganar: con un nivel del 70 % en lugar del 30 %, hacer lo que dice logró de 0,61 a 0,72 puntos, y Hunchcard de 0,48 a 0,65.
+
 **Conversaciones enteras.** 7.261 conversaciones con mensajes escritos por personas. La IA los oye uno a uno, y puede actuar o preguntar. Solo son simuladas las respuestas del cliente: dice la verdad, y una de cada 20 se entiende mal. Todas las IAs reciben las mismas lecturas de un clasificador sencillo, entienden las respuestas y se ajustan con conversaciones aparte. Puntos: 1 si se resuelve todo, −3 por decisión equivocada y −0,3 por pregunta (`experiments/whole_conversations.py`).
 
 | Puntos por cliente | ABCD | SGD | MultiWOZ | Taskmaster-2 |
@@ -123,8 +148,8 @@ Necesita un archivo CSV con tres columnas (`conversation`, `text`, `need`) y te 
 - **Sin aprender ni ajustar pregunta demasiado:** de una a dos veces por cliente. Fuera de ABCD, eso lo dejó por detrás de algún rival ajustado.
 - **Aún se le escapan necesidades cuando hay varias.** Después de aprender, resolvió todo en el 83 % de SGD y el 92 % de MultiWOZ. Era el 79 % y el 86 % antes de que aprendiera a preguntar, cuando la persona se despide, por una necesidad que solo se había insinuado. Eso cuesta más preguntas, así que los puntos no cambiaron. Mirar cada mensaje por separado resolvió más, el 85 % y el 95 %, pero con unas tres veces más decisiones equivocadas.
 - **Por el camino encontramos un error nuestro.** Después de atender una necesidad tardaba demasiado en ver la siguiente. Lo arreglamos mirando solo la parte de desarrollo de los datos, y medimos una vez con el resto. A los rivales no les dedicamos tanta atención.
-- **Lo que se pide con palabras claras va primero.** Una persona que probaba la demostración dijo «me gustaría hablar con el jefe» y le volvió a preguntar por las zapatillas, por culpa de los mensajes anteriores. Ahora tiene su propio lugar en la lectura. Estos datos no marcan esas peticiones, así que solo está probado en el examen y en la simulación.
-- **Un millón de situaciones inventadas** buscan errores en las reglas: gente que no contesta a la pregunta, cambia de idea o calla cuando la IA se equivoca, y lectores de muy buenos a muy malos (`experiments/a_million.mjs`). La versión 0.7 ignoró una petición clara 310.388 veces y preguntó por algo ya atendido 297.221. Esta, ninguna tal como viene; aprendiendo, se le pasaron 186 peticiones claras. A cambio tomó algunas decisiones equivocadas más, 5,5 frente a 4,9 por cada 100. Sirve para comparar versiones, y no dice nada de personas reales.
+- **Lo que está claro va primero.** Una persona que probaba la demostración dijo «me gustaría hablar con el jefe» y le volvió a preguntar por las zapatillas, por culpa de los mensajes anteriores. Ahora tiene su propio lugar en la lectura. Estos datos no marcan esas peticiones, así que solo está probado en el examen y en la simulación.
+- **Un millón de situaciones inventadas** buscan errores en las reglas: gente que no contesta a la pregunta, cambia de idea o calla cuando la IA se equivoca, y lectores de muy buenos a muy malos (`experiments/a_million.mjs`). La versión 0.7 ignoró una petición clara 299.359 veces y preguntó por algo ya atendido 296.437. Esta, ninguna. A cambio tomó algunas decisiones equivocadas más, 5,5 frente a 5,0 por cada 100. Sirve para comparar versiones, y no dice nada de personas reales.
 - Una IA que actúa por su primera impresión, sin preguntar, tomó de 0,6 a 5,6 decisiones equivocadas por cliente.
 
 **Un relevo.** Una IA lee la primera mitad de los mensajes de un cliente y otra lee la segunda. 3.000 conversaciones de [ABCD](https://github.com/asappresearch/abcd), siempre probadas con las que el lector no había visto (`experiments/handoff.py`).

@@ -4,7 +4,7 @@
 
 **[Try the demo](https://manzanaresnietopablo-code.github.io/hunchcard/demo/)**: write as a customer and watch two agents believe, act and ask.
 
-[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.9, experimental
+[Español](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/README.es.md) · [Other languages](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/docs/languages) · [Specification](https://github.com/manzanaresnietopablo-code/hunchcard/blob/main/SPEC.md) · Status: 0.10, experimental
 
 A *hunch* is a guess based on small signs. When an agent reads "Never mind, I'll do it myself", it guesses: tired? angry? in a hurry? If it passes that guess on as a fact, the next agent believes it, and the one after that is certain.
 
@@ -19,9 +19,13 @@ It does not read minds, and it does not make an AI feel anything.
 
 ## When it is worth it
 
-**Use it** when an AI must work out what someone needs and it matters whether it asks or acts, and when several agents see different parts of a person's story and cannot, or should not, share all of it: different companies, private data, or handoffs between tools.
+**Use it** when
 
-**You do not need the cards** when one agent can read the whole conversation. That works better.
+- the reader is **a small or cheap model, or a classifier**. That is where it helped most: it learns how far to believe it, and when to ask;
+- **several agents** see different parts of a person's story and cannot, or should not, share all of it: different companies, private data, or handoffs between tools;
+- **people take over from the AI**, and need to know what is known and how sure it is.
+
+**Do not expect better decisions from it** when a strong model reads the whole conversation. Claude Opus 5.6 decided just as well alone ([below](#does-it-help)). Then it only gives you the note, the count of how often it is right, and a brake if one day it is not.
 
 ## Give it to your AI
 
@@ -67,7 +71,7 @@ export AI_KEY=...
 hunchcard exam --url https://example.com/v1 --model name-of-your-model
 ```
 
-We have not published results for any model yet, so do not assume that it helps yours. [Tell us what you get](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md), good or bad.
+We have not run it with any model yet: the test with Claude below used other conversations. [Tell us what you get](https://github.com/manzanaresnietopablo-code/hunchcard/issues/new?template=results.md), good or bad.
 
 ## Pass on what it learned
 
@@ -105,6 +109,27 @@ It needs a CSV file with three columns (`conversation`, `text`, `need`) and tell
 
 ## Does it help?
 
+**Claude alone, or with Hunchcard.** Claude Opus 5.6 read 50 real conversations without seeing the answers, twice: deciding by itself, and rating the messages for Hunchcard to decide (`experiments/claude_alone.py`).
+
+| | Everything solved | Wrong per 100 | Questions | Points |
+|---|---|---|---|---|
+| **Claude alone** | 97.4% | 0.6 | 0.12 | **0.92** |
+| With Hunchcard 0.9 | 97.5% | 1.9 | 0.42 | 0.79 |
+| **With Hunchcard 0.10** | 97.9% | 0.8 | 0.17 | **0.90** |
+
+- **Hunchcard did not make Claude better.** Until 0.9 it made it worse, by asking for things that were already clear. We saw it in 40 conversations, changed what the model is asked, and checked it with these 50 new ones. Now the difference is −0.01 ±0.02.
+- It is a small test with the same model in both roles, and that model helped to write Hunchcard. Only the customers' answers were simulated.
+
+**A cheap reader that is too sure of itself.** A classifier that says "no doubt" too soon, up to 1,000 conversations in five random orders (`experiments/too_sure.py`).
+
+| Wrong decisions per 100 / points | ABCD | MultiWOZ | Taskmaster-2 |
+|---|---|---|---|
+| Doing what it says | 102.7 / −2.10 | 44.4 / −0.37 | 110.9 / −2.33 |
+| **Hunchcard, learning from the answers** | **4.1 / 0.46** | **3.2 / 0.57** | **3.6 / 0.56** |
+
+- **This is what it is for.** It learns from the complaints not to believe the reader, and asks instead: about one question per customer.
+- If the reader is only a bit too sure, there is little or nothing to win: with a level of 70% instead of 30%, doing what it says scored 0.61 to 0.72, and Hunchcard 0.48 to 0.65.
+
 **Whole conversations.** 7,261 conversations with messages written by people. The assistant hears them one by one, and can act or ask. Only the customer's answers are simulated: they tell the truth, and one in 20 is misunderstood. All the assistants get the same readings from a simple classifier, understand the answers and are tuned with separate conversations. Points: 1 if everything was solved, −3 for a wrong decision, −0.3 for a question (`experiments/whole_conversations.py`).
 
 | Points per customer | ABCD | SGD | MultiWOZ | Taskmaster-2 |
@@ -121,8 +146,8 @@ It needs a CSV file with three columns (`conversation`, `text`, `need`) and tell
 - **Without learning or tuning it asks too much:** one to two questions per customer. Outside ABCD, that made it worse than some tuned rival.
 - **It still misses needs when there are several.** After learning, it solved everything in 83% of SGD and 92% of MultiWOZ. It was 79% and 86% before it learned to ask, when people say goodbye, about a need that was only hinted at. That costs more questions, so the points did not change. Looking at each message on its own solved more, 85% and 95%, but with about three times more wrong decisions.
 - **We found a mistake of ours on the way.** After attending a need, it took too long to notice the next one. We fixed it looking only at the development part of the data, and measured once on the rest. The rivals did not get that much attention from us.
-- **What people ask for in plain words goes first.** Someone who tried the demo said "I would like to speak to your boss" and it asked again about the shoes, because of the older messages. It has its own place in the reading now. These data do not mark such requests, so this is only tested in the exam and in the simulation.
-- **A million invented situations** look for mistakes in the rules: people who ignore the question, change their mind or keep quiet when it is wrong, and readers from very good to very bad (`experiments/a_million.mjs`). Version 0.7 ignored a clear request 310,388 times and asked about something already attended 297,221 times. This one, never as it comes; learning, it missed 186 clear requests. In exchange it made slightly more wrong decisions, 5.5 against 4.9 per 100. It compares versions, and says nothing about real people.
+- **What is clear goes first.** Someone who tried the demo said "I would like to speak to your boss" and it asked again about the shoes, because of the older messages. It has its own place in the reading now. These data do not mark such requests, so this is only tested in the exam and in the simulation.
+- **A million invented situations** look for mistakes in the rules: people who ignore the question, change their mind or keep quiet when it is wrong, and readers from very good to very bad (`experiments/a_million.mjs`). Version 0.7 ignored a clear request 299,359 times and asked about something already attended 296,437 times. This one, never. In exchange it made slightly more wrong decisions, 5.5 against 5.0 per 100. It compares versions, and says nothing about real people.
 - An assistant that acts on its first impression, and never asks, made 0.6 to 5.6 wrong decisions per customer.
 
 **One handoff.** One agent reads the first half of a customer's messages and another reads the second half. 3,000 conversations from [ABCD](https://github.com/asappresearch/abcd), always tested on ones the reader had not seen (`experiments/handoff.py`).
@@ -214,7 +239,7 @@ What we take from this:
 - **Learning how each person usually feels did not help.** We tried it with six people and up to 1,000 lines each. With few lines it made things worse, probably because a handful of lines shows a mood and not a habit (`experiments/usual_self.py`). It is not in the library.
 - These dialogues were written or acted, and the readers are simple classifiers. On 16 acted dialogues from IEMOCAP the reader was right only 22% of the time, too little to conclude much, but adding everything up reached 39% false certainty against 2% with fading (`experiments/changing_feelings.py`).
 
-What is missing: results of the exam with real language models; a comparison with handing over a summary written by a language model, which is what most teams do; conversations as they happen, several different language models, and people judging the result. The language model was Claude Opus 5.6, rating shuffled sentences without seeing the answers. Its ratings are in `experiments/llm_readings.json`; it may have seen these public texts before. Texts come from [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) and [BRIGHTER](https://brighter-dataset.github.io) and are not included. Everything can be repeated from `experiments/`, where the full results are too.
+What is missing: the exam with several language models, above all small and cheap ones; a comparison with handing over a summary written by a language model, which is what most teams do; conversations as they happen, several different language models, and people judging the result. The language model was Claude Opus 5.6, rating shuffled sentences without seeing the answers. Its ratings are in `experiments/llm_readings.json`; it may have seen these public texts before. Texts come from [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) and [BRIGHTER](https://brighter-dataset.github.io) and are not included. Everything can be repeated from `experiments/`, where the full results are too.
 
 ## What it does not protect you from
 

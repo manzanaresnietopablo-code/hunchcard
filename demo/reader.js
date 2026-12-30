@@ -120,7 +120,7 @@ Answer with JSON:
   "clue": up to 3 words or short phrases copied exactly from the message.
 "yes": only if they are answering the assistant: the needs, among the ones it mentioned, that they confirm. "Both" confirms them all; "the first one" confirms the first. Otherwise [].
 "no": the same with the ones they reject ("neither", "that's not it", "no, better..."). Otherwise [].
-"clear": the needs that the last message asks for in plain words, so that nobody would doubt it ("I want my money back", "let me speak to your boss"). Rate them high in "need" too. Not hints, not something that could mean two things, and not what they do NOT want. Otherwise [].
+"clear": the needs that the last message leaves no reasonable doubt about: a careful employee would start on them right away, without asking ("I want my money back", "the parcel never came", "let me speak to your boss"). Rate them high in "need" too. If it could mean two things, or it is only a hint, leave them out. Never what they do NOT want. Often [].
 "upset": true only if they are clearly angry or fed up with how they are being helped. Being unhappy with a product is not enough.
 "mood": how expected would this message be from someone "calm", "upset", "worried" or "happy", from 0.01 to 1. A plain request is calm.
 "kind": "thanks", "bye" or "".

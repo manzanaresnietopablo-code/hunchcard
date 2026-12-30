@@ -1,6 +1,6 @@
 {
   "name": "hunchcard",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "A careful way for any AI to work out what a person needs, and to pass it on without turning guesses into facts.",
   "type": "module",
   "exports": { ".": "./hunchcard.js", "./talk": "./talk.js", "./experience": "./experience.js", "./reader": "./reader.js" },
